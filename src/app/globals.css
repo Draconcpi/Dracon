@@ -164,6 +164,58 @@
   transform: translateX(120%);
 }
 
+/* ── React Bits StarBorder: lights travelling along a button's edges ── */
+/* Masked to a thin ring so the light runs on the border, never across the label */
+.star-border-ring {
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.star-border-bottom,
+.star-border-top {
+  position: absolute;
+  width: 300%;
+  height: 50%;
+  opacity: 0.7;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.star-border-bottom {
+  bottom: -11px;
+  right: -250%;
+  animation-name: star-movement-bottom;
+}
+.star-border-top {
+  top: -10px;
+  left: -250%;
+  animation-name: star-movement-top;
+}
+
+@keyframes star-movement-bottom {
+  0% { transform: translate(0%, 0%); opacity: 1; }
+  100% { transform: translate(-100%, 0%); opacity: 0; }
+}
+@keyframes star-movement-top {
+  0% { transform: translate(0%, 0%); opacity: 1; }
+  100% { transform: translate(100%, 0%); opacity: 0; }
+}
+
+/* Scramble glyphs of DecryptedText and the cursor's rune circle */
+.rune-glyph {
+  font-family: var(--font-runic), 'Segoe UI Historic', serif;
+  color: #fdba74;
+  text-shadow: 0 0 10px rgba(251, 146, 60, 0.6);
+}
+
 /* ── CSS 3D astrolabe ── */
 .astrolabe-stage {
   perspective: 900px;
@@ -241,6 +293,8 @@
     stroke-dashoffset: 0;
   }
   .constellation-loader-star,
+  .star-border-bottom,
+  .star-border-top,
   .animate-twinkle,
   .animate-float,
   .animate-glow-pulse,
@@ -445,7 +499,9 @@
   transition: background-size 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
 }
 .link-underline:hover,
-.link-underline:focus-visible {
+.link-underline:focus-visible,
+a:hover > .link-underline,
+a:focus-visible > .link-underline {
   background-size: 100% 1px;
 }
 

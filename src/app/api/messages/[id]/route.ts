@@ -5,7 +5,7 @@ import { getSession } from '@/lib/auth';
 // PUT - Mark message as read (admin only)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -16,7 +16,7 @@ export async function PUT(
     const { read } = await request.json();
 
     const message = await prisma.message.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: { read: read ?? true },
     });
 
@@ -33,7 +33,7 @@ export async function PUT(
 // DELETE - Delete message (admin only)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -41,7 +41,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Não autorizado.' }, { status: 401 });
     }
 
-    await prisma.message.delete({ where: { id: params.id } });
+    await prisma.message.delete({ where: { id: (await params).id } });
     return NextResponse.json({ success: true, message: 'Mensagem deletada.' });
   } catch (error) {
     console.error('Message DELETE error:', error);

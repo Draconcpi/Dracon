@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 
 // PUT - Update service (admin only)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -26,9 +27,10 @@ export async function PUT(
     if (body.icon !== undefined) updateData.icon = body.icon;
     if (body.order !== undefined) updateData.order = body.order;
     if (body.active !== undefined) updateData.active = body.active;
+    if (body.translations !== undefined) updateData.translations = sanitizeTranslations(body.translations, TRANSLATABLE.service);
 
     const service = await prisma.service.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: updateData,
     });
 
@@ -45,7 +47,7 @@ export async function PUT(
 // DELETE - Delete service (admin only)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -53,7 +55,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Não autorizado.' }, { status: 401 });
     }
 
-    await prisma.service.delete({ where: { id: params.id } });
+    await prisma.service.delete({ where: { id: (await params).id } });
     return NextResponse.json({ success: true, message: 'Serviço deletado.' });
   } catch (error) {
     console.error('Service DELETE error:', error);

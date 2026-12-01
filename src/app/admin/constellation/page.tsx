@@ -20,6 +20,8 @@ import ArtImage from '@/components/ui/ArtImage';
 import ConstellationGlyph from '@/components/ui/ConstellationGlyph';
 import ImageUrlField from '@/components/admin/ImageUrlField';
 import ConstellationEditor from '@/components/admin/ConstellationEditor';
+import TranslationFields, { readTranslations, toTranslationsPayload } from '@/components/admin/TranslationFields';
+import type { TranslatedFields } from '@/lib/translations';
 import { slugify } from '@/lib/utils';
 
 /* ─── Types ─────────────────────────────────────────────────── */
@@ -35,6 +37,7 @@ interface Character {
   imageUrl: string | null;
   order: number;
   active: boolean;
+  translations?: unknown;
 }
 
 interface Line {
@@ -51,6 +54,7 @@ interface Lore {
   text: string;
   chapter: number;
   order: number;
+  translations?: unknown;
 }
 
 interface Gallery {
@@ -59,6 +63,7 @@ interface Gallery {
   imageUrl: string | null;
   accent: string;
   order: number;
+  translations?: unknown;
 }
 
 type Tab = 'characters' | 'lines' | 'lore' | 'gallery';
@@ -348,6 +353,7 @@ function CharacterFormModal({
   const [imageUrl, setImageUrl] = useState(character?.imageUrl ?? '');
   const [order, setOrder] = useState(character?.order ?? 0);
   const [active, setActive] = useState(character?.active ?? true);
+  const [english, setEnglish] = useState<TranslatedFields>(() => readTranslations(character));
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -364,6 +370,7 @@ function CharacterFormModal({
       imageUrl: imageUrl.trim() || null,
       order: Number(order),
       active,
+      translations: toTranslationsPayload(english),
     };
 
     const res = await fetch(
@@ -515,6 +522,17 @@ function CharacterFormModal({
               </label>
             </div>
           </div>
+
+          <TranslationFields
+            value={english}
+            onChange={setEnglish}
+            inputClassName={inputClass}
+            fields={[
+              { key: 'name', label: 'Name', source: name },
+              { key: 'role', label: 'Role / title', source: role },
+              { key: 'description', label: 'Description', source: description, multiline: true },
+            ]}
+          />
 
           <div className="flex flex-wrap gap-3 pt-4">
             <MagicButton type="submit" variant="primary" disabled={saving}>
@@ -671,12 +689,14 @@ function LoreTab({ lore, onRefresh }: { lore: Lore[]; onRefresh: () => void }) {
   const [text, setText] = useState('');
   const [chapter, setChapter] = useState(0);
   const [order, setOrder] = useState(0);
+  const [english, setEnglish] = useState<TranslatedFields>({});
 
   const resetForm = () => {
     setTitle('');
     setText('');
     setChapter(0);
     setOrder(0);
+    setEnglish({});
     setEditing(null);
     setShowForm(false);
   };
@@ -686,13 +706,14 @@ function LoreTab({ lore, onRefresh }: { lore: Lore[]; onRefresh: () => void }) {
     setText(l.text);
     setChapter(l.chapter);
     setOrder(l.order);
+    setEnglish(readTranslations(l));
     setEditing(l);
     setShowForm(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const body = { title, text, chapter: Number(chapter), order: Number(order) };
+    const body = { title, text, chapter: Number(chapter), order: Number(order), translations: toTranslationsPayload(english) };
     const url = editing ? `/api/constellation/lore/${editing.id}` : '/api/constellation/lore';
     const method = editing ? 'PUT' : 'POST';
 
@@ -815,6 +836,15 @@ function LoreTab({ lore, onRefresh }: { lore: Lore[]; onRefresh: () => void }) {
                     required
                   />
                 </div>
+                <TranslationFields
+                  value={english}
+                  onChange={setEnglish}
+                  inputClassName={inputClass}
+                  fields={[
+                    { key: 'title', label: 'Title', source: title },
+                    { key: 'text', label: 'Text', source: text, multiline: true },
+                  ]}
+                />
                 <div className="flex gap-3 pt-2">
                   <MagicButton type="submit" variant="primary">
                     {editing ? 'Salvar' : 'Criar'}
@@ -849,12 +879,14 @@ function GalleryTab({
   const [imageUrl, setImageUrl] = useState('');
   const [accent, setAccent] = useState('#a855f4');
   const [order, setOrder] = useState(0);
+  const [english, setEnglish] = useState<TranslatedFields>({});
 
   const resetForm = () => {
     setTitle('');
     setImageUrl('');
     setAccent('#a855f4');
     setOrder(0);
+    setEnglish({});
     setEditing(null);
     setShowForm(false);
   };
@@ -864,13 +896,14 @@ function GalleryTab({
     setImageUrl(g.imageUrl || '');
     setAccent(g.accent);
     setOrder(g.order);
+    setEnglish(readTranslations(g));
     setEditing(g);
     setShowForm(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const body = { title, imageUrl: imageUrl || null, accent, order: Number(order) };
+    const body = { title, imageUrl: imageUrl || null, accent, order: Number(order), translations: toTranslationsPayload(english) };
     const url = editing
       ? `/api/constellation/gallery/${editing.id}`
       : '/api/constellation/gallery';
@@ -1009,6 +1042,12 @@ function GalleryTab({
                     onChange={(e) => setOrder(Number(e.target.value))}
                   />
                 </div>
+                <TranslationFields
+                  value={english}
+                  onChange={setEnglish}
+                  inputClassName={inputClass}
+                  fields={[{ key: 'title', label: 'Title', source: title }]}
+                />
                 <div className="flex gap-3 pt-2">
                   <MagicButton type="submit" variant="primary">
                     {editing ? 'Salvar' : 'Criar'}

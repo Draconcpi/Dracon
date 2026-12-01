@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 
 // GET - List all gallery items
 export async function GET() {
@@ -42,6 +44,7 @@ export async function POST(request: NextRequest) {
         imageUrl: imageUrl || null,
         accent: accent || '#a855f4',
         order: order ?? 0,
+        translations: sanitizeTranslations(body.translations, TRANSLATABLE.gallery) as Prisma.InputJsonObject | undefined,
       },
     });
 

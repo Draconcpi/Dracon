@@ -11,10 +11,14 @@ import ConstellationDivider from '@/components/ui/ConstellationDivider';
 import ConstellationGlyph from '@/components/ui/ConstellationGlyph';
 import ConstellationLoader from '@/components/ui/ConstellationLoader';
 import SectionHeading from '@/components/ui/SectionHeading';
+import DecryptedText from '@/components/reactbits/DecryptedText';
+import Magnet from '@/components/reactbits/Magnet';
+import SplitText from '@/components/reactbits/SplitText';
+import Spotlight from '@/components/reactbits/Spotlight';
 import { useReveal } from '@/components/motion/useReveal';
 import { constellationAt } from '@/lib/constellations';
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK, EASE } from '@/lib/gsap';
-import { useI18n } from '@/i18n';
+import { useI18n, useLocalized } from '@/i18n';
 
 // WebGL hero centrepiece (client-only)
 const CelestialOrb = dynamic(() => import('@/components/three/CelestialOrb'), { ssr: false });
@@ -95,19 +99,23 @@ function Hero() {
 
   return (
     <section ref={root} className="relative flex min-h-[100svh] items-center justify-center overflow-hidden">
-      <div data-orb className="absolute inset-0 will-change-transform">
-        <CelestialOrb className="absolute inset-0" />
+      {/* Static mask: the orb layer zooms on scroll, so the fade must live outside the transform */}
+      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_45%,transparent_100%)]">
+        <div data-orb className="absolute inset-0 will-change-transform">
+          <CelestialOrb className="absolute inset-0" />
+        </div>
       </div>
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_42%_at_50%_60%,rgba(5,0,16,0.72),transparent_75%)]"
       />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-dracon-void" />
 
       <div data-hero-copy className="section-container relative z-10 pb-24 pt-28 text-center">
         <p className="mb-7 flex items-center justify-center gap-4 text-sm font-medium tracking-[0.18em] text-dracon-orange-200 sm:text-base">
           <span data-hero-line aria-hidden className="h-px w-10 origin-right bg-gradient-to-r from-transparent to-dracon-orange-300/80 sm:w-16" />
-          <span data-hero-tag>{tagline}</span>
+          <span data-hero-tag>
+            <DecryptedText text={tagline} animateOn="view" sequential revealDirection="center" speed={38} delay={450} />
+          </span>
           <span data-hero-line aria-hidden className="h-px w-10 origin-left bg-gradient-to-l from-transparent to-dracon-orange-300/80 sm:w-16" />
         </p>
 
@@ -127,28 +135,36 @@ function Hero() {
           {t('home.hero.subtitle')}
         </p>
 
-        <div data-hero-cta className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <MagicButton href="/portfolio" variant="primary" className="px-8 py-4 text-lg">
-            <Sparkles className="h-5 w-5" aria-hidden />
-            {t('home.hero.ctaPortfolio')}
-          </MagicButton>
-          <MagicButton href="/services" variant="secondary" className="px-8 py-4 text-lg">
-            <Palette className="h-5 w-5" aria-hidden />
-            {t('home.hero.ctaServices')}
-          </MagicButton>
+        <div data-hero-cta className="mx-auto flex max-w-sm flex-col items-stretch justify-center gap-4 sm:max-w-none sm:flex-row sm:items-center">
+          <Magnet className="sm:w-auto">
+            <MagicButton href="/portfolio" variant="primary" className="w-full px-8 py-4 text-lg sm:w-auto">
+              <Sparkles className="h-5 w-5" aria-hidden />
+              {t('home.hero.ctaPortfolio')}
+            </MagicButton>
+          </Magnet>
+          <Magnet className="sm:w-auto">
+            <MagicButton href="/services" variant="secondary" className="w-full px-8 py-4 text-lg sm:w-auto">
+              <Palette className="h-5 w-5" aria-hidden />
+              {t('home.hero.ctaServices')}
+            </MagicButton>
+          </Magnet>
         </div>
       </div>
 
       {/* Star-chart annotations */}
       <div data-hero-meta aria-hidden className="pointer-events-none absolute inset-x-8 bottom-8 hidden items-end justify-between lg:flex">
-        <span className="font-display text-[11px] tracking-[0.3em] text-dracon-mist/60">γ Draconis · RA 17h 56m · Dec +51° 29′</span>
+        <span className="font-display text-[11px] tracking-[0.3em] text-dracon-mist/60">
+          <DecryptedText text="γ Draconis · RA 17h 56m · Dec +51° 29′" animateOn="view" speed={55} maxIterations={18} delay={1600} />
+        </span>
         <span className="flex flex-col items-center gap-3 text-xs tracking-[0.2em] text-dracon-dust">
           {t('home.hero.scroll')}
           <span className="relative h-12 w-px overflow-hidden bg-dracon-purple-100/15">
             <span className="absolute inset-x-0 top-0 h-1/2 animate-[scroll-hint_2.4s_cubic-bezier(0.65,0,0.35,1)_infinite] bg-gradient-to-b from-transparent to-dracon-orange-200" />
           </span>
         </span>
-        <span className="font-display text-[11px] tracking-[0.3em] text-dracon-mist/60">Draco · 1083 deg²</span>
+        <span className="font-display text-[11px] tracking-[0.3em] text-dracon-mist/60">
+          <DecryptedText text="Draco · 1083 deg²" animateOn="view" speed={55} maxIterations={18} delay={1800} />
+        </span>
       </div>
     </section>
   );
@@ -217,11 +233,9 @@ function LatestOrbit({ items, loading }: { items: PortfolioItem[]; loading: bool
   return (
     <section ref={section} aria-labelledby="ultimas-artes" className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-24">
       <ConstellationDivider />
-      <div className="section-container mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="section-container mb-12 flex w-full flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 id="ultimas-artes" data-reveal="rise" className="display text-[clamp(2.25rem,4.6vw,3.75rem)]">
-            {t('home.carousel.title')}
-          </h2>
+          <SplitText id="ultimas-artes" text={t('home.carousel.title')} className="display text-[clamp(2.25rem,4.6vw,3.75rem)]" />
           <p data-reveal="rise" className="text-pretty mt-4 max-w-[44ch] text-lg text-dracon-mist">
             {t('home.carousel.subtitle')}
           </p>
@@ -278,7 +292,7 @@ function LatestOrbit({ items, loading }: { items: PortfolioItem[]; loading: bool
       )}
 
       {!loading && items.length > 1 && (
-        <div className="section-container mt-12 hidden lg:block">
+        <div className="section-container mt-12 hidden w-full lg:block">
           <div aria-hidden className="relative h-px bg-dracon-purple-100/15">
             <span data-orbit-progress className="absolute inset-0 origin-left bg-gradient-to-r from-dracon-purple-300 to-dracon-orange-300" />
           </div>
@@ -317,8 +331,6 @@ function FeaturedWorks({ items }: { items: PortfolioItem[] }) {
     },
     { scope: root, dependencies: [items.length], revertOnUpdate: true }
   );
-
-  if (items.length === 0) return null;
 
   return (
     <section ref={root} aria-labelledby="destaques" className="relative py-28 md:py-36">
@@ -395,9 +407,7 @@ function AboutPreview() {
       <div className="section-container">
         <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <h2 id="sobre-artista" data-reveal="rise" className="display text-[clamp(2.25rem,4.6vw,3.75rem)]">
-              {t('home.aboutPreview.title')}
-            </h2>
+            <SplitText id="sobre-artista" text={t('home.aboutPreview.title')} className="display text-[clamp(2.25rem,4.6vw,3.75rem)]" />
             <p data-reveal="rise" className="text-pretty mt-8 max-w-[58ch] text-lg leading-relaxed text-dracon-starlight/90">
               {t('home.aboutPreview.p1')}
             </p>
@@ -455,6 +465,7 @@ function CommissionCall() {
     <section ref={root} aria-labelledby="encomenda" className="relative pb-28 pt-16 md:pb-36">
       <div className="section-container relative z-10">
         <div className="border-celestial relative overflow-hidden rounded-[2rem] bg-dracon-void/70 px-6 pb-48 pt-20 text-center md:px-16 md:pb-64 md:pt-28">
+          <Spotlight color="rgba(253, 186, 116, 0.11)" size={520} />
           <div aria-hidden className="pointer-events-none absolute -right-10 -top-8 w-[44%] opacity-25">
             <ConstellationGlyph id="draco" color="#fdba74" className="h-auto w-full" />
           </div>
@@ -464,9 +475,11 @@ function CommissionCall() {
           <div aria-hidden data-horizon className="planet-horizon top-[70%] md:top-[66%]" />
 
           <div className="relative">
-            <h2 id="encomenda" data-reveal="rise" className="display mx-auto max-w-[16ch] text-[clamp(2.5rem,6vw,4.75rem)]">
-              {t('home.cta.title')}
-            </h2>
+            <SplitText
+              id="encomenda"
+              text={t('home.cta.title')}
+              className="display mx-auto max-w-[16ch] text-[clamp(2.5rem,6vw,4.75rem)]"
+            />
             <p data-reveal="rise" className="text-pretty mx-auto mt-6 max-w-[52ch] text-lg text-dracon-mist">
               {t('home.cta.subtitle')}
             </p>
@@ -489,7 +502,8 @@ function CommissionCall() {
 
 export default function HomePage() {
   const page = useRef<HTMLDivElement>(null);
-  const [allItems, setAllItems] = useState<PortfolioItem[]>([]);
+  const [rawItems, setAllItems] = useState<PortfolioItem[]>([]);
+  const allItems = useLocalized(rawItems);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -523,7 +537,7 @@ export default function HomePage() {
     <div ref={page}>
       <Hero />
       <LatestOrbit items={latest} loading={loading} />
-      <FeaturedWorks items={featured} />
+      {featured.length > 0 && <FeaturedWorks items={featured} />}
       <AboutPreview />
       <CommissionCall />
     </div>

@@ -37,13 +37,24 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, email, subject, message } = body;
+    const { name, email, subject, message, consent } = body;
 
     if (!name || !email || !subject || !message) {
       return NextResponse.json(
         { success: false, error: 'Todos os campos são obrigatórios.' },
         { status: 400 }
       );
+    }
+
+    if (consent !== true) {
+      return NextResponse.json(
+        { success: false, error: 'É preciso aceitar a Política de Privacidade para enviar.' },
+        { status: 400 }
+      );
+    }
+
+    if (String(name).length > 120 || String(email).length > 160 || String(subject).length > 200 || String(message).length > 5000) {
+      return NextResponse.json({ success: false, error: 'Texto longo demais.' }, { status: 400 });
     }
 
     // Email validation
@@ -61,6 +72,7 @@ export async function POST(request: NextRequest) {
         email: sanitizeInput(email),
         subject: sanitizeInput(subject),
         message: sanitizeInput(message),
+        consentAt: new Date(),
       },
     });
 

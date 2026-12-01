@@ -1,18 +1,28 @@
 'use client';
 
 import { useRef } from 'react';
+import { Brush, Castle, Clapperboard, PenTool, VenetianMask, WandSparkles, type LucideIcon } from 'lucide-react';
 import Astrolabe from '@/components/ui/Astrolabe';
 import ConstellationGlyph from '@/components/ui/ConstellationGlyph';
 import ConstellationDivider from '@/components/ui/ConstellationDivider';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionHeading from '@/components/ui/SectionHeading';
+import SplitText from '@/components/reactbits/SplitText';
 import { useReveal } from '@/components/motion/useReveal';
 import { gsap, useGSAP, MOTION_OK } from '@/lib/gsap';
 import { useI18n } from '@/i18n';
 
 const skillSlots = [0, 1, 2, 3, 4, 5];
 const timelineSteps = [0, 1, 2, 3, 4];
-const SKILL_TONES = ['#c9a5f5', '#fdba74', '#a5b4fc', '#d8b4fe', '#fb923c', '#e9d5ff'];
+// In the order of about.skills.items: illustration, concept art, 2D animation, characters, worldbuilding, arcane art
+const SKILLS: ReadonlyArray<{ icon: LucideIcon; tone: string }> = [
+  { icon: Brush, tone: '#c9a5f5' },
+  { icon: PenTool, tone: '#fdba74' },
+  { icon: Clapperboard, tone: '#a5b4fc' },
+  { icon: VenetianMask, tone: '#d8b4fe' },
+  { icon: Castle, tone: '#fb923c' },
+  { icon: WandSparkles, tone: '#e9d5ff' },
+];
 
 export default function AboutPage() {
   const { t } = useI18n();
@@ -58,9 +68,7 @@ export default function AboutPage() {
       <section data-story aria-labelledby="historia" className="section-container mb-32">
         <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <h2 id="historia" data-reveal="rise" className="display text-[clamp(2.25rem,4.6vw,3.5rem)]">
-              {t('about.story.title')}
-            </h2>
+            <SplitText id="historia" text={t('about.story.title')} className="display text-[clamp(2.25rem,4.6vw,3.5rem)]" />
             <p data-reveal="rise" className="text-pretty mt-8 max-w-[58ch] text-xl font-light leading-relaxed text-dracon-starlight">
               {t('about.story.p1')}
             </p>
@@ -95,16 +103,23 @@ export default function AboutPage() {
         <ConstellationDivider />
         <SectionHeading id="habilidades" title={t('about.skills.title')} subtitle={t('about.skills.subtitle')} />
         <ul className="mt-14 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-          {skillSlots.map((i) => (
-            <li key={i} data-reveal="rise" className="flex items-center gap-5 border-b border-dracon-purple-100/15 py-7">
-              <span
-                aria-hidden
-                className="relative h-9 w-9 shrink-0 rounded-full shadow-[inset_-4px_-5px_10px_rgba(5,0,16,0.7)]"
-                style={{ background: `radial-gradient(circle at 35% 30%, #ffffff 0%, ${SKILL_TONES[i]} 32%, #2e0550 82%)` }}
-              />
-              <span className="font-display text-[1.35rem] font-semibold leading-snug text-dracon-starlight">{t(`about.skills.items.${i}`)}</span>
-            </li>
-          ))}
+          {skillSlots.map((i) => {
+            const { icon: Icon, tone } = SKILLS[i];
+            return (
+              <li key={i} data-reveal="rise" className="group flex items-center gap-5 border-b border-dracon-purple-100/15 py-7">
+                <span aria-hidden className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+                  <span
+                    className="absolute inset-0 rounded-full border transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-45"
+                    style={{ borderColor: `${tone}55`, background: `radial-gradient(circle at 50% 35%, ${tone}26, rgba(10,0,21,0.85) 70%)`, boxShadow: `0 0 24px -8px ${tone}` }}
+                  />
+                  <span className="absolute inset-[5px] rounded-full border border-dashed opacity-60" style={{ borderColor: `${tone}40` }} />
+                  <span className="absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full" style={{ background: tone, boxShadow: `0 0 8px 2px ${tone}` }} />
+                  <Icon className="relative h-6 w-6 transition-transform duration-500 group-hover:scale-110" style={{ color: tone }} strokeWidth={1.6} />
+                </span>
+                <span className="font-display text-[1.35rem] font-semibold leading-snug text-dracon-starlight">{t(`about.skills.items.${i}`)}</span>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

@@ -24,6 +24,8 @@ model Category {
   name           String          @unique
   slug           String          @unique
   description    String?
+  // { en: { name, description } }; Portuguese is the stored original
+  translations   Json?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   portfolioItems PortfolioItem[]
@@ -38,6 +40,9 @@ model PortfolioItem {
   description  String
   imageUrl     String
   thumbnailUrl String?
+  // YouTube, Vimeo, Google Drive or a direct .mp4/.webm link
+  videoUrl     String?
+  translations Json?
   category     Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   categoryId   String
   tags         String[] @default([])
@@ -56,6 +61,8 @@ model Message {
   subject   String
   message   String
   read      Boolean  @default(false)
+  // When the sender accepted the privacy policy (LGPD art. 8: proof of consent)
+  consentAt DateTime?
   createdAt DateTime @default(now())
 
   @@map("messages")
@@ -73,6 +80,7 @@ model Service {
   icon             String   @default("⭐")
   order            Int      @default(0)
   active           Boolean  @default(true)
+  translations     Json?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -100,6 +108,7 @@ model ConstellationCharacter {
   imageUrl    String?
   order       Int     @default(0)
   active      Boolean @default(true)
+  translations Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -126,6 +135,7 @@ model ConstellationLore {
   text     String
   chapter  Int    @default(0)
   order    Int    @default(0)
+  translations Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -138,6 +148,7 @@ model ConstellationGallery {
   imageUrl String?
   accent   String  @default("#a855f4")
   order    Int     @default(0)
+  translations Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

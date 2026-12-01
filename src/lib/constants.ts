@@ -11,13 +11,6 @@ export const NAV_LINKS = [
   { href: '/contact', label: 'Contato' },
 ] as const;
 
-export const SOCIAL_LINKS = {
-  instagram: 'https://instagram.com/dracon',
-  twitter: 'https://twitter.com/dracon',
-  artstation: 'https://artstation.com/dracon',
-  behance: 'https://behance.net/dracon',
-} as const;
-
 export const CATEGORIES = [
   'Ilustração',
   'Concept Art',

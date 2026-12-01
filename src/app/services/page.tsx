@@ -8,9 +8,12 @@ import ConstellationDivider from '@/components/ui/ConstellationDivider';
 import ConstellationLoader from '@/components/ui/ConstellationLoader';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionHeading from '@/components/ui/SectionHeading';
+import Spotlight from '@/components/reactbits/Spotlight';
+import SplitText from '@/components/reactbits/SplitText';
 import { useReveal } from '@/components/motion/useReveal';
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK, EASE } from '@/lib/gsap';
-import { useI18n } from '@/i18n';
+import ConsentCheckbox from '@/components/ui/ConsentCheckbox';
+import { useI18n, useLocalized } from '@/i18n';
 
 interface Service {
   id: string;
@@ -83,7 +86,7 @@ function ServiceRow({
 
   return (
     <li data-reveal="rise" className="group border-b border-dracon-purple-100/15">
-      <h3>
+      <h2>
         <button
           type="button"
           onClick={onToggle}
@@ -108,7 +111,7 @@ function ServiceRow({
             aria-hidden
           />
         </button>
-      </h3>
+      </h2>
 
       <div ref={panel} id={panelId} className="overflow-hidden" style={{ height: 0 }}>
         <div className="grid gap-10 pb-10 md:grid-cols-12 md:pl-24">
@@ -207,7 +210,8 @@ export default function ServicesPage() {
   const page = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [expandedService, setExpandedService] = useState<string | null>(null);
-  const [services, setServices] = useState<Service[]>([]);
+  const [rawServices, setServices] = useState<Service[]>([]);
+  const services = useLocalized(rawServices);
   const [loading, setLoading] = useState(true);
   const [serviceType, setServiceType] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
@@ -257,6 +261,7 @@ export default function ServicesPage() {
           email: field('email'),
           subject: serviceType ? `[${serviceType}] ${subject}` : subject,
           message: field('description'),
+          consent: (form.elements.namedItem('consent') as HTMLInputElement).checked,
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
@@ -303,27 +308,26 @@ export default function ServicesPage() {
         <ConstellationDivider tone="orange" variant={2} />
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h2 id="orcamento-titulo" data-reveal="rise" className="display text-[clamp(2.25rem,4.6vw,3.5rem)]">
-              {t('services.form.title')}
-            </h2>
+            <SplitText id="orcamento-titulo" text={t('services.form.title')} className="display text-[clamp(2.25rem,4.6vw,3.5rem)]" />
             <p data-reveal="rise" className="text-pretty mt-5 max-w-[36ch] text-lg text-dracon-mist">
               {t('services.form.subtitle')}
             </p>
           </div>
 
-          <form ref={formRef} data-reveal="rise" onSubmit={handleSubmit} className="card-arcane space-y-6 p-6 sm:p-10 lg:col-span-8">
+          <form ref={formRef} data-reveal="rise" onSubmit={handleSubmit} className="card-arcane relative space-y-6 p-6 sm:p-10 lg:col-span-8">
+            <Spotlight color="rgba(253, 186, 116, 0.12)" />
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <div>
                 <label htmlFor="quote-name" className="mb-2 block text-sm font-medium text-dracon-starlight">
                   {t('services.form.name')}
                 </label>
-                <input id="quote-name" name="name" type="text" autoComplete="name" className="input-arcane" placeholder={t('services.form.namePlaceholder')} required />
+                <input id="quote-name" name="name" type="text" autoComplete="name" maxLength={120} className="input-arcane" placeholder={t('services.form.namePlaceholder')} required />
               </div>
               <div>
                 <label htmlFor="quote-email" className="mb-2 block text-sm font-medium text-dracon-starlight">
                   {t('services.form.email')}
                 </label>
-                <input id="quote-email" name="email" type="email" autoComplete="email" className="input-arcane" placeholder={t('services.form.emailPlaceholder')} required />
+                <input id="quote-email" name="email" type="email" autoComplete="email" maxLength={160} className="input-arcane" placeholder={t('services.form.emailPlaceholder')} required />
               </div>
             </div>
 
@@ -353,7 +357,7 @@ export default function ServicesPage() {
               <label htmlFor="quote-subject" className="mb-2 block text-sm font-medium text-dracon-starlight">
                 {t('services.form.subject')}
               </label>
-              <input id="quote-subject" name="subject" type="text" className="input-arcane" placeholder={t('services.form.subjectPlaceholder')} required />
+              <input id="quote-subject" name="subject" type="text" maxLength={140} className="input-arcane" placeholder={t('services.form.subjectPlaceholder')} required />
             </div>
 
             <div>
@@ -365,9 +369,12 @@ export default function ServicesPage() {
                 name="description"
                 className="input-arcane min-h-[160px] resize-y"
                 placeholder={t('services.form.descriptionPlaceholder')}
+                maxLength={5000}
                 required
               />
             </div>
+
+            <ConsentCheckbox id="quote-consent" />
 
             <div aria-live="polite">
               {status === 'sent' && (

@@ -20,6 +20,8 @@
     "social": "Redes Sociais",
     "email": "contato@dracon.art",
     "copyright": "© {year} Dracon. Todos os direitos reservados.",
+    "artworkRights": "Todas as obras exibidas são protegidas por direitos autorais (Lei nº 9.610/1998). Cópia, reprodução ou uso para treinar inteligência artificial sem autorização é proibido.",
+    "legal": "Informações legais",
     "madeWith": "Feito com ✦ e magia"
   },
   "home": {
@@ -102,7 +104,7 @@
         { "year": "2021", "title": "Primeiras Constelações", "description": "Desenvolvimento do estilo visual próprio — combinando astrologia, magia e elementos arcanos." },
         { "year": "2022", "title": "O Portal se Abre", "description": "Primeiros projetos profissionais de concept art e ilustração para clientes e estúdios independentes." },
         { "year": "2023", "title": "Runas em Movimento", "description": "Expansão para o mundo da animação 2D, trazendo vida aos universos criados através de motion graphics." },
-        { "year": "2024", "title": "O Universo Dracon", "description": "Consolidação da marca como referência em arte mística, fantasia e universos visuais imersivos." }
+        { "year": "2024", "title": "O Universo Dracon", "description": "Consolidação da marca e do universo visual Dracon, com foco em arte mística, fantasia e mundos imersivos." }
       ]
     }
   },
@@ -219,13 +221,13 @@
         { "title": "Orçamento", "description": "Receba um orçamento detalhado e prazo de entrega." },
         { "title": "Esboço", "description": "Aprovação do esboço inicial antes da arte final." },
         { "title": "Criação", "description": "Desenvolvimento da arte com atualizações de progresso." },
-        { "title": "Revisão", "description": "Ajustes finais para garantir sua satisfação." },
+        { "title": "Revisão", "description": "Ajustes finais dentro das revisões combinadas no orçamento." },
         { "title": "Entrega", "description": "Arquivos finais em alta resolução prontos para uso." }
       ]
     },
     "form": {
       "title": "Solicitar Orçamento",
-      "subtitle": "Preencha o formulário abaixo e retornarei em até 48 horas.",
+      "subtitle": "Conte sua ideia. A resposta chega no e-mail informado, com perguntas ou um orçamento por escrito.",
       "name": "Nome",
       "namePlaceholder": "Seu nome",
       "email": "Email",
@@ -239,7 +241,7 @@
       "descriptionPlaceholder": "Descreva sua visão, referências, personagens, cenários... quanto mais detalhes, melhor!",
       "submit": "Enviar Solicitação",
       "sending": "Enviando...",
-      "success": "Pedido enviado. Você recebe uma resposta em até 48 horas.",
+      "success": "Pedido enviado. A resposta chega no e-mail que você informou.",
       "error": "Não foi possível enviar o pedido. Confira sua conexão e tente de novo."
     }
   },
@@ -252,7 +254,7 @@
       "email": "Email",
       "emailAddress": "contato@dracon.art",
       "response": "Tempo de Resposta",
-      "responseText": "Respondo em até 48 horas",
+      "responseText": "Geralmente em até 2 dias úteis",
       "social": "Redes Sociais"
     },
     "form": {
@@ -264,7 +266,7 @@
       "subjectPlaceholder": "Sobre o que gostaria de conversar?",
       "message": "Mensagem *",
       "messagePlaceholder": "Escreva sua mensagem aqui... descreva seu projeto, suas ideias, referências visuais, ou qualquer outra informação relevante.",
-      "success": "Mensagem enviada com sucesso! Retornarei em breve.",
+      "success": "Mensagem enviada! A resposta chega no e-mail que você informou.",
       "error": "Erro ao enviar mensagem. Por favor, tente novamente.",
       "submit": "Enviar Mensagem",
       "sending": "Enviando..."
@@ -317,6 +319,229 @@
       "subtitle": "Dragon Eyes é um projeto em constante evolução. Novos personagens, capítulos e artes serão adicionados conforme o universo se expande.",
       "ctaPortfolio": "Ver Portfólio Completo",
       "ctaFollow": "Acompanhe o Projeto"
+    }
+  },
+  "video": {
+    "play": "Reproduzir vídeo",
+    "badge": "Vídeo",
+    "notice": "Ao reproduzir, o vídeo é carregado da plataforma onde está hospedado."
+  },
+  "legal": {
+    "updatedOn": "1º de dezembro de 2026",
+    "contents": "Nesta página",
+    "consent": {
+      "before": "Li e aceito a",
+      "after": ". Meus dados serão usados só para responder a este contato."
+    },
+    "cookies": {
+      "label": "Aviso de cookies",
+      "notice": "Este site não usa cookies de rastreamento nem de publicidade. Guardamos no seu navegador só o idioma escolhido e este aviso; vídeos externos só carregam se você der play.",
+      "more": "Saiba mais",
+      "accept": "Entendi"
+    },
+    "privacy": {
+      "title": "Política de Privacidade",
+      "intro": "Como {company} trata dados pessoais neste site, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Última atualização: {updated}.",
+      "sections": [
+        {
+          "id": "controlador",
+          "title": "Quem cuida dos seus dados",
+          "body": [
+            "{company}{document} é o controlador dos dados pessoais tratados neste site.",
+            "Para qualquer assunto sobre privacidade, escreva para {email}. Esse é também o canal de comunicação com o encarregado (art. 41 da LGPD)."
+          ]
+        },
+        {
+          "id": "dados",
+          "title": "Quais dados coletamos",
+          "body": [
+            "Formulários de contato e de orçamento: nome, e-mail, assunto, a mensagem que você escrever e a data em que você aceitou esta política. Não pedimos CPF, telefone, endereço nem dados sensíveis; por favor, não os inclua na mensagem.",
+            "Navegação: o endereço IP é usado por alguns instantes, em memória, para bloquear envios abusivos dos formulários, e não é gravado no banco de dados. O provedor de hospedagem registra dados técnicos de acesso (IP, data, página visitada) por período curto, para segurança e funcionamento do site.",
+            "O site não se destina a menores de 18 anos sem acompanhamento do responsável legal."
+          ]
+        },
+        {
+          "id": "finalidades",
+          "title": "Para que usamos e com qual base legal",
+          "body": [
+            "Responder à sua mensagem e preparar orçamentos: consentimento (art. 7º, I) e procedimentos preliminares a um contrato, a seu pedido (art. 7º, V).",
+            "Cumprir obrigações legais e fiscais, se houver contratação (art. 7º, II), e executar o contrato (art. 7º, V).",
+            "Manter o site seguro: legítimo interesse (art. 7º, IX).",
+            "Não usamos seus dados para publicidade, não fazemos perfil de comportamento e não vendemos dados."
+          ]
+        },
+        {
+          "id": "compartilhamento",
+          "title": "Com quem os dados são compartilhados",
+          "body": [
+            "Os dados não são vendidos nem cedidos. Eles ficam em fornecedores que operam o site em nosso nome: Vercel Inc. (hospedagem) e Neon Inc. (banco de dados). A hospedagem pode processar dados fora do Brasil, com as salvaguardas exigidas pelo art. 33 da LGPD.",
+            "Os dados também podem ser compartilhados quando a lei ou uma ordem judicial exigir."
+          ]
+        },
+        {
+          "id": "terceiros",
+          "title": "Conteúdo de terceiros",
+          "body": [
+            "Vídeos do portfólio hospedados no YouTube, Vimeo ou Google Drive só são carregados quando você clica para reproduzir. A partir desse clique, a plataforma pode coletar dados conforme a política de privacidade dela.",
+            "Links para redes sociais levam a sites com políticas próprias. As fontes tipográficas são servidas pelo próprio site, sem conexão com o Google."
+          ]
+        },
+        {
+          "id": "cookies",
+          "title": "Cookies e armazenamento no navegador",
+          "body": [
+            "Não usamos cookies de análise, rastreamento ou publicidade.",
+            "Usamos apenas: o armazenamento local do navegador para lembrar o idioma escolhido e que você já viu o aviso de cookies; e um cookie técnico de sessão, somente na área administrativa, para o login do administrador.",
+            "Você pode apagar esses dados nas configurações do navegador quando quiser. Se um dia usarmos cookies não essenciais, vamos pedir seu consentimento antes."
+          ]
+        },
+        {
+          "id": "retencao",
+          "title": "Por quanto tempo guardamos",
+          "body": [
+            "As mensagens ficam guardadas pelo tempo necessário para responder e negociar. Sem contratação, são apagadas em até 12 meses.",
+            "Com contratação, os dados necessários são mantidos pelos prazos legais (por exemplo, fiscais e do Código de Defesa do Consumidor) e depois eliminados."
+          ]
+        },
+        {
+          "id": "direitos",
+          "title": "Seus direitos",
+          "body": [
+            "Pelo art. 18 da LGPD, você pode pedir: confirmação de que tratamos seus dados, acesso, correção, anonimização, bloqueio ou eliminação, portabilidade, informação sobre com quem compartilhamos, e revogar o consentimento a qualquer momento.",
+            "Para exercer qualquer direito, escreva para {email}. Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD), pelo site gov.br/anpd."
+          ]
+        },
+        {
+          "id": "seguranca",
+          "title": "Segurança",
+          "body": [
+            "O site usa conexão criptografada (HTTPS); a área administrativa exige senha, guardada de forma criptografada; o banco de dados só aceita acesso autenticado.",
+            "Nenhum sistema é totalmente imune a falhas. Se houver um incidente que possa causar risco relevante, avisaremos você e a ANPD, conforme o art. 48 da LGPD."
+          ]
+        },
+        {
+          "id": "alteracoes",
+          "title": "Mudanças nesta política",
+          "body": [
+            "Esta política pode ser atualizada. A data no topo mostra a versão em vigor, e mudanças relevantes serão destacadas no site."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Termos de Serviço",
+      "intro": "Regras de uso deste site e de contratação de obras sob encomenda com {company}{document}. Ao usar o site ou contratar, você concorda com estes termos. Última atualização: {updated}.",
+      "sections": [
+        {
+          "id": "site",
+          "title": "O site",
+          "body": [
+            "Este site é um portfólio e um canal de contato. Descrições de serviços e valores \"a partir de\" são referências: o valor, o prazo e o escopo de cada encomenda só valem depois de um orçamento por escrito aceito por você."
+          ]
+        },
+        {
+          "id": "direitos-autorais",
+          "title": "Direitos autorais",
+          "body": [
+            "Todas as obras, ilustrações, animações, personagens e textos deste site são de autoria de {company} e protegidos pela Lei nº 9.610/1998, salvo indicação diferente.",
+            "Sem autorização por escrito, é proibido copiar, reproduzir, redistribuir, vender, modificar, usar em produtos ou usar para treinar sistemas de inteligência artificial. Compartilhar o link das páginas é permitido."
+          ]
+        },
+        {
+          "id": "encomendas",
+          "title": "Como funcionam as encomendas",
+          "body": [
+            "Cada encomenda começa com um orçamento por escrito com escopo, etapas, prazo, valor, forma de pagamento, número de revisões e tipo de licença. O trabalho começa depois do seu aceite e do pagamento combinado.",
+            "Os prazos contam a partir da aprovação do briefing. Se uma etapa depender do seu retorno, o prazo fica suspenso até a resposta. Revisões além das combinadas podem ser cobradas, sempre com aviso e valor informados antes."
+          ]
+        },
+        {
+          "id": "licenca",
+          "title": "Licença de uso da obra",
+          "body": [
+            "Salvo acordo diferente no orçamento, a autoria e os direitos autorais da obra continuam com o artista; os direitos morais de autor não podem ser transferidos (art. 27 da Lei nº 9.610/1998).",
+            "Você recebe a licença descrita no orçamento: uso pessoal ou, quando contratado, uso comercial. O artista pode mostrar a obra no portfólio e nas redes, a não ser que o orçamento preveja sigilo."
+          ]
+        },
+        {
+          "id": "material-do-cliente",
+          "title": "Material enviado por você",
+          "body": [
+            "Você declara ter direito de uso sobre as referências, personagens e marcas que enviar. Não aceitamos encomendas que violem direitos de terceiros ou a lei."
+          ]
+        },
+        {
+          "id": "pagamentos",
+          "title": "Pagamentos, cancelamentos e reembolsos",
+          "body": [
+            "As regras de arrependimento, cancelamento e reembolso estão na Política de Reembolso, que faz parte destes termos."
+          ]
+        },
+        {
+          "id": "idade",
+          "title": "Idade para contratar",
+          "body": [
+            "Para contratar é preciso ter 18 anos ou estar representado ou assistido pelo responsável legal."
+          ]
+        },
+        {
+          "id": "responsabilidade",
+          "title": "Disponibilidade e responsabilidade",
+          "body": [
+            "O site pode ficar fora do ar por manutenção ou falhas de fornecedores. Nada nestes termos limita os direitos garantidos pelo Código de Defesa do Consumidor."
+          ]
+        },
+        {
+          "id": "foro",
+          "title": "Lei aplicável e foro",
+          "body": [
+            "Estes termos seguem a lei brasileira. Você pode levar qualquer conflito ao foro do seu domicílio (art. 101, I, do Código de Defesa do Consumidor). Dúvidas: {email}."
+          ]
+        }
+      ]
+    },
+    "refund": {
+      "title": "Política de Reembolso",
+      "intro": "Regras de arrependimento, cancelamento e reembolso das encomendas, de acordo com o Código de Defesa do Consumidor (Lei nº 8.078/1990). Última atualização: {updated}.",
+      "sections": [
+        {
+          "id": "arrependimento",
+          "title": "Direito de arrependimento",
+          "body": [
+            "Contratações feitas pela internet podem ser canceladas em até 7 dias corridos depois do aceite do orçamento ou do pagamento, com devolução integral do que foi pago (art. 49 do CDC)."
+          ]
+        },
+        {
+          "id": "cancelamento",
+          "title": "Cancelamento depois de 7 dias",
+          "body": [
+            "Você pode cancelar a qualquer momento. Devolvemos o valor das etapas ainda não iniciadas, conforme a divisão de etapas do orçamento aceito.",
+            "Etapas já entregues ou em andamento podem ser cobradas na proporção do trabalho feito, e os arquivos dessas etapas são entregues a você."
+          ]
+        },
+        {
+          "id": "atraso",
+          "title": "Atraso na entrega",
+          "body": [
+            "Se o prazo combinado não for cumprido por motivo nosso, você escolhe: um novo prazo, um abatimento proporcional no valor, ou o cancelamento com devolução de tudo o que foi pago por etapas não entregues."
+          ]
+        },
+        {
+          "id": "defeitos",
+          "title": "Problemas na obra entregue",
+          "body": [
+            "Se o arquivo entregue tiver defeito técnico ou não corresponder ao combinado no orçamento, corrigimos sem custo. Se não for possível corrigir, você pode pedir abatimento ou a devolução do valor (art. 20 do CDC).",
+            "Você tem 30 dias a partir da entrega para apontar o problema (art. 26, I, do CDC). Mudanças de gosto depois de aprovar uma etapa não são defeito: seguem o número de revisões do orçamento."
+          ]
+        },
+        {
+          "id": "como-pedir",
+          "title": "Como pedir",
+          "body": [
+            "Escreva para {email} com seu nome e o assunto da encomenda. Devoluções são feitas pelo mesmo meio de pagamento, em até 10 dias úteis depois da confirmação do pedido."
+          ]
+        }
+      ]
     }
   },
   "notFound": {

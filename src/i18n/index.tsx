@@ -1,9 +1,10 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import pt from './pt.json';
 import en from './en.json';
 import type { ContentOverrides } from './editable';
+import { localize } from '@/lib/translations';
 
 export type Locale = 'pt' | 'en';
 
@@ -43,6 +44,7 @@ export function I18nProvider({
     const saved = localStorage.getItem('dracon-locale') as Locale | null;
     if (saved && (saved === 'pt' || saved === 'en')) {
       setLocaleState(saved);
+      document.documentElement.lang = saved === 'pt' ? 'pt-BR' : 'en';
     }
   }, []);
 
@@ -59,7 +61,7 @@ export function I18nProvider({
         getNestedValue(translations[locale] as Record<string, unknown>, key);
       if (params) {
         Object.entries(params).forEach(([k, v]) => {
-          value = value.replace(`{${k}}`, String(v));
+          value = value.split(`{${k}}`).join(String(v));
         });
       }
       return value;
@@ -78,6 +80,12 @@ export function useI18n() {
   const context = useContext(I18nContext);
   if (!context) throw new Error('useI18n must be used within I18nProvider');
   return context;
+}
+
+/** Database records in the visitor's language (admin-entered translations, Portuguese fallback). */
+export function useLocalized<T>(items: T[]): T[] {
+  const { locale } = useI18n();
+  return useMemo(() => items.map((item) => localize(item, locale)), [items, locale]);
 }
 
 // Helper to get typed array from translations

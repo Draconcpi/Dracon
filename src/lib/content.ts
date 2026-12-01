@@ -46,3 +46,38 @@ export const getSeoSettings = unstable_cache(
   ['site-seo-settings'],
   { tags: [CONTENT_TAG], revalidate: 300 }
 );
+
+export interface SiteProfile {
+  /** Legal identity shown in the footer (Decreto 7.962/2013, art. 2). */
+  company: { name: string; document: string; address: string };
+  /** Only profiles the owner has filled in. */
+  social: Record<string, string>;
+}
+
+const SOCIAL_KEYS = ['instagram', 'twitter', 'artstation', 'behance'] as const;
+const EMPTY_PROFILE: SiteProfile = { company: { name: '', document: '', address: '' }, social: {} };
+
+export const getSiteProfile = unstable_cache(
+  async (): Promise<SiteProfile> => {
+    try {
+      const rows = await prisma.settings.findMany({
+        where: { OR: [{ key: { startsWith: 'company_' } }, { key: { startsWith: 'social_' } }] },
+      });
+      const map = Object.fromEntries(rows.map((r: { key: string; value: string }) => [r.key, r.value.trim()]));
+      const social: Record<string, string> = {};
+      for (const key of SOCIAL_KEYS) {
+        const url = map[`social_${key}`];
+        if (url && /^https:\/\//.test(url)) social[key] = url;
+      }
+      return {
+        company: { name: map.company_name ?? '', document: map.company_document ?? '', address: map.company_address ?? '' },
+        social,
+      };
+    } catch (error) {
+      console.error('Site profile unavailable:', error);
+      return EMPTY_PROFILE;
+    }
+  },
+  ['site-profile'],
+  { tags: [CONTENT_TAG], revalidate: 300 }
+);

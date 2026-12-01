@@ -10,7 +10,7 @@ import { gsap, ScrollTrigger, useGSAP, MOTION_OK, EASE } from '@/lib/gsap';
  *  - `data-reveal="line"` draws from the left (rules and constellation lines)
  * Content stays fully visible without JS and for reduced-motion visitors.
  */
-export function useReveal(scope: RefObject<HTMLElement>, dependencies: unknown[] = []) {
+export function useReveal(scope: RefObject<HTMLElement | null>, dependencies: unknown[] = []) {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();

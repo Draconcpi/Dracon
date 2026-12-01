@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 
 // PUT - Update lore section (admin only)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -20,9 +21,10 @@ export async function PUT(
     if (body.text !== undefined) updateData.text = body.text;
     if (body.chapter !== undefined) updateData.chapter = body.chapter;
     if (body.order !== undefined) updateData.order = body.order;
+    if (body.translations !== undefined) updateData.translations = sanitizeTranslations(body.translations, TRANSLATABLE.lore);
 
     const lore = await prisma.constellationLore.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: updateData,
     });
 
@@ -39,7 +41,7 @@ export async function PUT(
 // DELETE - Delete lore section (admin only)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -47,7 +49,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Não autorizado.' }, { status: 401 });
     }
 
-    await prisma.constellationLore.delete({ where: { id: params.id } });
+    await prisma.constellationLore.delete({ where: { id: (await params).id } });
     return NextResponse.json({ success: true, message: 'Lore deletada.' });
   } catch (error) {
     console.error('Lore DELETE error:', error);

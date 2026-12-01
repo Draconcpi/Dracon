@@ -2,10 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ImageOff, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { ImageOff, Languages, Pencil, Plus, Star, Trash2, Video } from 'lucide-react';
 import MagicButton from '@/components/ui/MagicButton';
 import ArtImage from '@/components/ui/ArtImage';
 import ImageUrlField from '@/components/admin/ImageUrlField';
+import TranslationFields, { readTranslations, toTranslationsPayload } from '@/components/admin/TranslationFields';
+import { missingTranslations, TRANSLATABLE, type TranslatedFields } from '@/lib/translations';
+import { parseVideoUrl } from '@/lib/video';
 
 interface PortfolioItem {
   id: string;
@@ -13,6 +16,8 @@ interface PortfolioItem {
   slug: string;
   description: string;
   imageUrl: string;
+  videoUrl: string | null;
+  translations: unknown;
   categoryId: string;
   category: { id: string; name: string };
   tags: string[];
@@ -37,6 +42,9 @@ export default function AdminPortfolioPage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
+  const [english, setEnglish] = useState<TranslatedFields>({});
+  const [formError, setFormError] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [tags, setTags] = useState('');
   const [featured, setFeatured] = useState(false);
@@ -67,6 +75,9 @@ export default function AdminPortfolioPage() {
     setTitle('');
     setDescription('');
     setImageUrl('');
+    setVideoUrl('');
+    setEnglish({});
+    setFormError('');
     setCategoryId('');
     setTags('');
     setFeatured(false);
@@ -79,6 +90,9 @@ export default function AdminPortfolioPage() {
     setTitle(item.title);
     setDescription(item.description);
     setImageUrl(item.imageUrl);
+    setVideoUrl(item.videoUrl ?? '');
+    setEnglish(readTranslations(item));
+    setFormError('');
     setCategoryId(item.categoryId);
     setTags(item.tags.join(', '));
     setFeatured(item.featured);
@@ -89,10 +103,13 @@ export default function AdminPortfolioPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
     const body = {
       title,
       description,
       imageUrl,
+      videoUrl: videoUrl.trim() || null,
+      translations: toTranslationsPayload(english),
       categoryId,
       tags: tags.split(',').map((t) => t.trim()).filter(Boolean),
       featured,
@@ -111,6 +128,8 @@ export default function AdminPortfolioPage() {
     if (res.ok) {
       resetForm();
       fetchData();
+    } else {
+      setFormError((await res.json().catch(() => null))?.error || 'Erro ao salvar.');
     }
   };
 
@@ -164,7 +183,23 @@ export default function AdminPortfolioPage() {
                   <label className="block text-sm text-gray-300 mb-1">Descrição</label>
                   <textarea className="input-arcane min-h-[100px]" value={description} onChange={(e) => setDescription(e.target.value)} required />
                 </div>
-                <ImageUrlField value={imageUrl} onChange={setImageUrl} label="Imagem da obra" required />
+                <ImageUrlField value={imageUrl} onChange={setImageUrl} label={videoUrl ? 'Capa do vídeo (opcional para YouTube)' : 'Imagem da obra'} required={!videoUrl.trim()} />
+                <div>
+                  <label htmlFor="video-url" className="block text-sm text-gray-300 mb-1">Vídeo (opcional)</label>
+                  <input
+                    id="video-url"
+                    type="url"
+                    className="input-arcane"
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    placeholder="https://youtu.be/... · vimeo.com/... · drive.google.com/file/d/... · .mp4"
+                  />
+                  <p className={`mt-1 text-xs ${videoUrl.trim() && !parseVideoUrl(videoUrl) ? 'text-red-400' : 'text-gray-500'}`}>
+                    {videoUrl.trim() && !parseVideoUrl(videoUrl)
+                      ? 'Link não reconhecido. Use YouTube, Vimeo, Google Drive (arquivo compartilhado) ou um link direto .mp4/.webm.'
+                      : 'Aceita YouTube, Vimeo, Google Drive ou link direto .mp4/.webm. No Drive, compartilhe como "Qualquer pessoa com o link".'}
+                  </p>
+                </div>
                 <div>
                   <label className="block text-sm text-gray-300 mb-1">Categoria</label>
                   <select className="input-arcane" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
@@ -186,6 +221,17 @@ export default function AdminPortfolioPage() {
                     <label htmlFor="featured" className="text-sm text-gray-300">Destaque</label>
                   </div>
                 </div>
+
+                <TranslationFields
+                  value={english}
+                  onChange={setEnglish}
+                  fields={[
+                    { key: 'title', label: 'Title', source: title },
+                    { key: 'description', label: 'Description', source: description, multiline: true },
+                  ]}
+                />
+
+                {formError && <p role="alert" className="text-sm text-red-400">{formError}</p>}
 
                 <div className="flex gap-3 pt-4">
                   <MagicButton type="submit" variant="primary">
@@ -219,11 +265,23 @@ export default function AdminPortfolioPage() {
               <div>
                 <h3 className="text-white font-medium">{item.title}</h3>
                 <p className="text-gray-500 text-sm">{item.category?.name} • Ordem: {item.order}</p>
-                {item.featured && (
-                  <span className="flex items-center gap-1 text-dracon-orange-400 text-xs">
-                    <Star className="h-3 w-3 fill-current" /> Destaque
-                  </span>
-                )}
+                <div className="flex flex-wrap gap-3">
+                  {item.featured && (
+                    <span className="flex items-center gap-1 text-dracon-orange-400 text-xs">
+                      <Star className="h-3 w-3 fill-current" /> Destaque
+                    </span>
+                  )}
+                  {item.videoUrl && (
+                    <span className="flex items-center gap-1 text-dracon-purple-200 text-xs">
+                      <Video className="h-3 w-3" /> Vídeo
+                    </span>
+                  )}
+                  {missingTranslations(item as unknown as Record<string, unknown>, TRANSLATABLE.portfolio).length > 0 && (
+                    <span className="flex items-center gap-1 text-amber-300 text-xs">
+                      <Languages className="h-3 w-3" /> Tradução EN pendente
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
             <div className="flex gap-2">

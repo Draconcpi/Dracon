@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Languages, Pencil, Plus, Trash2 } from 'lucide-react';
 import MagicButton from '@/components/ui/MagicButton';
 import ServiceIcon, { SERVICE_ICONS, resolveServiceIconKey } from '@/components/ui/ServiceIcon';
+import TranslationFields, { readTranslations, toTranslationsPayload } from '@/components/admin/TranslationFields';
+import { missingTranslations, TRANSLATABLE, type TranslatedFields } from '@/lib/translations';
 
 interface Service {
   id: string;
@@ -18,6 +20,7 @@ interface Service {
   icon: string;
   order: number;
   active: boolean;
+  translations: unknown;
 }
 
 export default function AdminServicesPage() {
@@ -35,6 +38,7 @@ export default function AdminServicesPage() {
   const [icon, setIcon] = useState('sparkles');
   const [order, setOrder] = useState(0);
   const [active, setActive] = useState(true);
+  const [english, setEnglish] = useState<TranslatedFields>({});
 
   useEffect(() => { fetchData(); }, []);
 
@@ -49,7 +53,7 @@ export default function AdminServicesPage() {
 
   const resetForm = () => {
     setTitle(''); setDescription(''); setShortDescription(''); setPrice('');
-    setPriceNote(''); setFeatures(''); setIcon('sparkles'); setOrder(0); setActive(true);
+    setPriceNote(''); setFeatures(''); setIcon('sparkles'); setOrder(0); setActive(true); setEnglish({});
     setEditingItem(null); setShowForm(false);
   };
 
@@ -57,6 +61,7 @@ export default function AdminServicesPage() {
     setTitle(s.title); setDescription(s.description); setShortDescription(s.shortDescription);
     setPrice(s.price || ''); setPriceNote(s.priceNote || '');
     setFeatures(s.features.join('\n')); setIcon(resolveServiceIconKey(s.icon)); setOrder(s.order); setActive(s.active);
+    setEnglish(readTranslations(s));
     setEditingItem(s); setShowForm(true);
   };
 
@@ -66,6 +71,7 @@ export default function AdminServicesPage() {
       title, description, shortDescription, price, priceNote,
       features: features.split('\n').map((f) => f.trim()).filter(Boolean),
       icon, order, active,
+      translations: toTranslationsPayload(english),
     };
 
     const url = editingItem ? `/api/services/${editingItem.id}` : '/api/services';
@@ -165,6 +171,18 @@ export default function AdminServicesPage() {
                     <label htmlFor="active" className="text-sm text-gray-300">Ativo</label>
                   </div>
                 </div>
+                <TranslationFields
+                  value={english}
+                  onChange={setEnglish}
+                  fields={[
+                    { key: 'title', label: 'Title', source: title },
+                    { key: 'shortDescription', label: 'Short description', source: shortDescription },
+                    { key: 'description', label: 'Full description', source: description, multiline: true },
+                    { key: 'price', label: 'Price', source: price },
+                    { key: 'priceNote', label: 'Price note', source: priceNote },
+                    { key: 'features', label: 'Features (one per line)', source: features, list: true },
+                  ]}
+                />
                 <div className="flex gap-3 pt-4">
                   <MagicButton type="submit">{editingItem ? 'Salvar' : 'Criar'}</MagicButton>
                   <MagicButton variant="secondary" onClick={resetForm}>Cancelar</MagicButton>
@@ -186,6 +204,11 @@ export default function AdminServicesPage() {
                 <h3 className="text-white font-medium">{s.title}</h3>
                 <p className="text-gray-500 text-sm">{s.shortDescription}</p>
                 <p className="text-dracon-orange-400 text-sm font-medium">{s.price || 'Sem preço definido'}</p>
+                {missingTranslations(s as unknown as Record<string, unknown>, TRANSLATABLE.service).length > 0 && (
+                  <span className="flex items-center gap-1 text-amber-300 text-xs">
+                    <Languages className="h-3 w-3" /> Tradução EN pendente
+                  </span>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-3">

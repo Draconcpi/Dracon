@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { Jost, Cinzel, Cinzel_Decorative } from "next/font/google";
+import { Jost, Cinzel, Cinzel_Decorative, Noto_Sans_Runic } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
-import dynamic from "next/dynamic";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import MagicLayer from "@/components/layout/MagicLayer";
+import CookieNotice from "@/components/layout/CookieNotice";
+import { SiteProfileProvider } from "@/components/layout/SiteProfile";
 import { I18nProvider } from "@/i18n";
-import { getContentOverrides, getSeoSettings } from "@/lib/content";
-
-// Lazy-load heavy 3D background — no SSR needed
-const CosmicBackground = dynamic(() => import("@/components/ui/CosmicBackground"), {
-  ssr: false,
-});
+import { getContentOverrides, getSeoSettings, getSiteProfile } from "@/lib/content";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -29,6 +27,13 @@ const cinzelDecorative = Cinzel_Decorative({
   subsets: ["latin"],
   variable: "--font-cinzel-decorative",
   weight: ["400", "700", "900"],
+});
+
+const runic = Noto_Sans_Runic({
+  subsets: ["runic"],
+  variable: "--font-runic",
+  weight: "400",
+  display: "swap",
 });
 
 const DEFAULT_TITLE = "Dracon — Ilustração & Animação Mística";
@@ -83,20 +88,23 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const overrides = await getContentOverrides();
+  const [overrides, profile] = await Promise.all([getContentOverrides(), getSiteProfile()]);
 
   return (
     <html lang="pt-BR" className="scroll-smooth overflow-x-hidden">
       <body
-        className={`${jost.variable} ${cinzel.variable} ${cinzelDecorative.variable} antialiased cosmic-bg min-h-screen overflow-x-hidden`}
+        className={`${jost.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${runic.variable} antialiased cosmic-bg min-h-screen overflow-x-hidden`}
       >
         <I18nProvider overrides={overrides}>
-          <CosmicBackground />
-          <Navbar />
-          <main id="conteudo" className="relative z-10">
-            {children}
-          </main>
-          <Footer />
+          <SiteProfileProvider profile={profile}>
+            <MagicLayer />
+            <Navbar />
+            <main id="conteudo" className="relative z-10">
+              {children}
+            </main>
+            <Footer />
+            <CookieNotice />
+          </SiteProfileProvider>
         </I18nProvider>
       </body>
     </html>

@@ -2,16 +2,19 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
+import { parseVideoUrl } from '@/lib/video';
 
 // GET - Single portfolio item (public)
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const item = await prisma.portfolioItem.findFirst({
       where: {
-        OR: [{ id: params.id }, { slug: params.id }],
+        OR: [{ id }, { slug: id }],
       },
       include: { category: true },
     });
@@ -36,7 +39,7 @@ export async function GET(
 // PUT - Update portfolio item (admin only)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -45,12 +48,25 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const { title, description, imageUrl, thumbnailUrl, categoryId, tags, featured, order } = body;
+    const { title, description, imageUrl, thumbnailUrl, videoUrl, categoryId, tags, featured, order } = body;
 
     const updateData: Record<string, unknown> = {};
     if (title) { updateData.title = title; updateData.slug = slugify(title); }
     if (description !== undefined) updateData.description = description;
-    if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
+    if (videoUrl !== undefined) {
+      const video = videoUrl ? parseVideoUrl(videoUrl) : null;
+      if (videoUrl && !video) {
+        return NextResponse.json(
+          { success: false, error: 'Link de vídeo não suportado. Use YouTube, Vimeo, Google Drive ou um link .mp4/.webm.' },
+          { status: 400 }
+        );
+      }
+      updateData.videoUrl = video ? String(videoUrl).trim() : null;
+      if (imageUrl !== undefined) updateData.imageUrl = imageUrl || video?.poster || '';
+    } else if (imageUrl !== undefined) {
+      updateData.imageUrl = imageUrl;
+    }
+    if (body.translations !== undefined) updateData.translations = sanitizeTranslations(body.translations, TRANSLATABLE.portfolio);
     if (thumbnailUrl !== undefined) updateData.thumbnailUrl = thumbnailUrl;
     if (categoryId !== undefined) updateData.categoryId = categoryId;
     if (tags !== undefined) updateData.tags = tags;
@@ -58,7 +74,7 @@ export async function PUT(
     if (order !== undefined) updateData.order = order;
 
     const item = await prisma.portfolioItem.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: updateData,
       include: { category: true },
     });
@@ -76,7 +92,7 @@ export async function PUT(
 // DELETE - Delete portfolio item (admin only)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -84,7 +100,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Não autorizado.' }, { status: 401 });
     }
 
-    await prisma.portfolioItem.delete({ where: { id: params.id } });
+    await prisma.portfolioItem.delete({ where: { id: (await params).id } });
 
     return NextResponse.json({ success: true, message: 'Item deletado.' });
   } catch (error) {

@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
+import { parseVideoUrl } from '@/lib/video';
 
 // GET - List all portfolio items (public)
 export async function GET(request: NextRequest) {
@@ -50,11 +53,20 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { title, description, imageUrl, thumbnailUrl, categoryId, tags, featured, order } = body;
+    const { title, description, imageUrl, thumbnailUrl, videoUrl, categoryId, tags, featured, order } = body;
+    const video = videoUrl ? parseVideoUrl(videoUrl) : null;
 
-    if (!title || !description || !imageUrl || !categoryId) {
+    if (videoUrl && !video) {
       return NextResponse.json(
-        { success: false, error: 'Campos obrigatórios: title, description, imageUrl, categoryId.' },
+        { success: false, error: 'Link de vídeo não suportado. Use YouTube, Vimeo, Google Drive ou um link .mp4/.webm.' },
+        { status: 400 }
+      );
+    }
+
+    const cover = imageUrl || video?.poster || '';
+    if (!title || !description || !categoryId || (!cover && !video)) {
+      return NextResponse.json(
+        { success: false, error: 'Campos obrigatórios: título, descrição, categoria e imagem (ou vídeo).' },
         { status: 400 }
       );
     }
@@ -64,8 +76,10 @@ export async function POST(request: NextRequest) {
         title,
         slug: slugify(title),
         description,
-        imageUrl,
+        imageUrl: cover,
         thumbnailUrl: thumbnailUrl || null,
+        videoUrl: video ? String(videoUrl).trim() : null,
+        translations: sanitizeTranslations(body.translations, TRANSLATABLE.portfolio) as Prisma.InputJsonObject | undefined,
         categoryId,
         tags: tags || [],
         featured: featured || false,

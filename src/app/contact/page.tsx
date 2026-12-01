@@ -6,8 +6,10 @@ import MagicButton from '@/components/ui/MagicButton';
 import Astrolabe from '@/components/ui/Astrolabe';
 import SocialIcon from '@/components/ui/SocialIcon';
 import PageHeader from '@/components/ui/PageHeader';
+import ConsentCheckbox from '@/components/ui/ConsentCheckbox';
+import { useSiteProfile } from '@/components/layout/SiteProfile';
+import Spotlight from '@/components/reactbits/Spotlight';
 import { useReveal } from '@/components/motion/useReveal';
-import { SOCIAL_LINKS } from '@/lib/constants';
 import { useI18n } from '@/i18n';
 
 const SOCIAL_NAMES: Record<string, string> = {
@@ -19,6 +21,7 @@ const SOCIAL_NAMES: Record<string, string> = {
 
 export default function ContactPage() {
   const { t } = useI18n();
+  const { social } = useSiteProfile();
   const page = useRef<HTMLDivElement>(null);
   const [formStatus, setFormStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   useReveal(page);
@@ -35,6 +38,7 @@ export default function ContactPage() {
       email: (form.elements.namedItem('email') as HTMLInputElement).value,
       subject: (form.elements.namedItem('subject') as HTMLInputElement).value,
       message: (form.elements.namedItem('message') as HTMLTextAreaElement).value,
+      consent: (form.elements.namedItem('consent') as HTMLInputElement).checked,
     };
 
     try {
@@ -80,17 +84,18 @@ export default function ContactPage() {
                 <dt className="meta">{t('contact.info.response')}</dt>
                 <dd className="mt-2 text-lg text-dracon-starlight">{t('contact.info.responseText')}</dd>
               </div>
+              {Object.keys(social).length > 0 && (
               <div data-reveal="rise">
                 <dt className="meta">{t('contact.info.social')}</dt>
                 <dd className="mt-4">
-                  <ul className="space-y-3">
-                    {Object.entries(SOCIAL_LINKS).map(([name, url]) => (
+                  <ul className="space-y-1">
+                    {Object.entries(social).map(([name, url]) => (
                       <li key={name}>
                         <a
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group inline-flex items-center gap-3 text-dracon-mist transition-colors duration-300 hover:text-white"
+                          className="group inline-flex min-h-11 items-center gap-3 text-dracon-mist transition-colors duration-300 hover:text-white"
                         >
                           <span className="flex h-9 w-9 items-center justify-center rounded-full border border-dracon-purple-100/20 transition-colors duration-300 group-hover:border-dracon-orange-300/60 group-hover:text-dracon-orange-200">
                             <SocialIcon name={name} className="h-4 w-4" />
@@ -102,6 +107,7 @@ export default function ContactPage() {
                   </ul>
                 </dd>
               </div>
+              )}
             </dl>
 
             <div data-reveal="rise" className="mt-14 hidden justify-start opacity-80 lg:flex">
@@ -110,19 +116,20 @@ export default function ContactPage() {
           </aside>
 
           {/* Contact form */}
-          <form data-reveal="rise" onSubmit={handleSubmit} className="card-arcane space-y-6 p-6 sm:p-10 lg:col-span-8">
+          <form data-reveal="rise" onSubmit={handleSubmit} className="card-arcane relative space-y-6 p-6 sm:p-10 lg:col-span-8">
+            <Spotlight />
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <div>
                 <label htmlFor="name" className="mb-2 block text-sm font-medium text-dracon-starlight">
                   {t('contact.form.name')}
                 </label>
-                <input id="name" name="name" type="text" autoComplete="name" className="input-arcane" placeholder={t('contact.form.namePlaceholder')} required />
+                <input id="name" name="name" type="text" autoComplete="name" maxLength={120} className="input-arcane" placeholder={t('contact.form.namePlaceholder')} required />
               </div>
               <div>
                 <label htmlFor="email" className="mb-2 block text-sm font-medium text-dracon-starlight">
                   {t('contact.form.email')}
                 </label>
-                <input id="email" name="email" type="email" autoComplete="email" className="input-arcane" placeholder={t('contact.form.emailPlaceholder')} required />
+                <input id="email" name="email" type="email" autoComplete="email" maxLength={160} className="input-arcane" placeholder={t('contact.form.emailPlaceholder')} required />
               </div>
             </div>
 
@@ -130,7 +137,7 @@ export default function ContactPage() {
               <label htmlFor="subject" className="mb-2 block text-sm font-medium text-dracon-starlight">
                 {t('contact.form.subject')}
               </label>
-              <input id="subject" name="subject" type="text" className="input-arcane" placeholder={t('contact.form.subjectPlaceholder')} required />
+              <input id="subject" name="subject" type="text" maxLength={200} className="input-arcane" placeholder={t('contact.form.subjectPlaceholder')} required />
             </div>
 
             <div>
@@ -142,9 +149,12 @@ export default function ContactPage() {
                 name="message"
                 className="input-arcane min-h-[200px] resize-y"
                 placeholder={t('contact.form.messagePlaceholder')}
+                maxLength={5000}
                 required
               />
             </div>
+
+            <ConsentCheckbox id="contact-consent" />
 
             <div aria-live="polite">
               {formStatus === 'sent' && (

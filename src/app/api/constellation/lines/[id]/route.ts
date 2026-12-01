@@ -5,7 +5,7 @@ import { getSession } from '@/lib/auth';
 // DELETE - Delete constellation line (admin only)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -13,7 +13,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Não autorizado.' }, { status: 401 });
     }
 
-    await prisma.constellationLine.delete({ where: { id: params.id } });
+    await prisma.constellationLine.delete({ where: { id: (await params).id } });
     return NextResponse.json({ success: true, message: 'Conexão deletada.' });
   } catch (error) {
     console.error('Line DELETE error:', error);

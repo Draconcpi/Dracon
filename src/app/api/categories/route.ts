@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 
 // GET - List all categories (public)
 export async function GET() {
@@ -29,7 +31,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Não autorizado.' }, { status: 401 });
     }
 
-    const { name, description } = await request.json();
+    const { name, description, translations } = await request.json();
 
     if (!name) {
       return NextResponse.json(
@@ -43,6 +45,7 @@ export async function POST(request: NextRequest) {
         name,
         slug: slugify(name),
         description: description || null,
+        translations: sanitizeTranslations(translations, TRANSLATABLE.category) as Prisma.InputJsonObject | undefined,
       },
     });
 

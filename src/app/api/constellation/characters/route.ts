@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 
 // GET - List all characters (admin: all, public: active only)
 export async function GET() {
@@ -61,6 +63,7 @@ export async function POST(request: NextRequest) {
         imageUrl: imageUrl || null,
         order: order ?? 0,
         active: active ?? true,
+        translations: sanitizeTranslations(body.translations, TRANSLATABLE.character) as Prisma.InputJsonObject | undefined,
       },
     });
 

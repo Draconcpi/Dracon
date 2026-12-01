@@ -41,6 +41,8 @@ export const TEXT_SECTIONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: 'dragonEyes', label: 'Dragon Eyes' },
   { id: 'nav', label: 'Menu' },
   { id: 'footer', label: 'Rodapé' },
+  { id: 'legal', label: 'Políticas, termos e cookies' },
+  { id: 'video', label: 'Vídeos' },
   { id: 'common', label: 'Geral' },
   { id: 'notFound', label: 'Página 404' },
   { id: 'error', label: 'Página de Erro' },

@@ -2,15 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Palette, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Palette, Play, X } from 'lucide-react';
 import ArtImage from '@/components/ui/ArtImage';
 import ConstellationGlyph from '@/components/ui/ConstellationGlyph';
 import ConstellationLoader from '@/components/ui/ConstellationLoader';
 import PageHeader from '@/components/ui/PageHeader';
+import VideoEmbed from '@/components/ui/VideoEmbed';
 import { useReveal } from '@/components/motion/useReveal';
 import { constellationAt } from '@/lib/constellations';
 import { gsap, Flip, ScrollTrigger, useGSAP, MOTION_OK, EASE } from '@/lib/gsap';
-import { useI18n } from '@/i18n';
+import { useI18n, useLocalized } from '@/i18n';
 
 interface Category {
   id: string;
@@ -25,6 +26,7 @@ interface PortfolioItem {
   description: string;
   imageUrl: string;
   thumbnailUrl: string | null;
+  videoUrl?: string | null;
   category: Category;
   categoryId: string;
   tags: string[];
@@ -85,7 +87,7 @@ function Lightbox({
       else if (e.key === 'ArrowLeft') onMove(-1);
       else if (e.key === 'Tab' && root.current) {
         // Keep focus inside the dialog
-        const focusables = root.current.querySelectorAll<HTMLElement>('button, a[href]');
+        const focusables = root.current.querySelectorAll<HTMLElement>('button, a[href], iframe, video');
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
         if (e.shiftKey && document.activeElement === first) {
@@ -122,19 +124,24 @@ function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-labelledby="lightbox-title"
+      data-lenis-prevent
       className="fixed inset-0 z-[100] flex flex-col bg-dracon-void/95 backdrop-blur-md lg:flex-row"
       onClick={onClose}
     >
       <div className="relative min-h-0 flex-1 p-4 pt-20 sm:p-8 sm:pt-20 lg:p-12" onClick={(e) => e.stopPropagation()}>
         <div data-flip-id={`art-${item.id}`} data-lightbox-media className="relative h-full w-full">
-          <ArtImage
-            src={item.imageUrl}
-            alt={item.title}
-            fill
-            sizes="(max-width: 1024px) 100vw, 70vw"
-            className="object-contain"
-            fallback={<Fallback index={items.indexOf(item)} />}
-          />
+          {item.videoUrl ? (
+            <VideoEmbed key={item.id} url={item.videoUrl} title={item.title} poster={item.imageUrl || null} className="rounded-xl" />
+          ) : (
+            <ArtImage
+              src={item.imageUrl}
+              alt={item.title}
+              fill
+              sizes="(max-width: 1024px) 100vw, 70vw"
+              className="object-contain"
+              fallback={<Fallback index={items.indexOf(item)} />}
+            />
+          )}
         </div>
       </div>
 
@@ -206,8 +213,10 @@ export default function PortfolioPage() {
   const grid = useRef<HTMLDivElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
   const openState = useRef<Flip.FlipState | null>(null);
-  const [items, setItems] = useState<PortfolioItem[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [rawItems, setItems] = useState<PortfolioItem[]>([]);
+  const [rawCategories, setCategories] = useState<Category[]>([]);
+  const items = useLocalized(rawItems);
+  const categories = useLocalized(rawCategories);
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -368,11 +377,17 @@ export default function PortfolioPage() {
                         </ul>
                       )}
                       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10 transition duration-500 group-hover:ring-dracon-orange-300/50" />
+                      {item.videoUrl && (
+                        <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-dracon-void/75 px-2.5 py-1 text-xs font-medium text-dracon-starlight backdrop-blur-sm">
+                          <Play className="h-3 w-3 fill-current text-dracon-orange-200" aria-hidden />
+                          {t('video.badge')}
+                        </span>
+                      )}
                     </div>
                     <div className="mt-4 flex items-baseline justify-between gap-4">
-                      <h3 className="font-display text-xl font-semibold text-dracon-starlight transition-colors duration-300 group-hover:text-white">
+                      <h2 className="font-display text-xl font-semibold text-dracon-starlight transition-colors duration-300 group-hover:text-white">
                         {item.title}
-                      </h3>
+                      </h2>
                       <span className="meta shrink-0">{item.category.name}</span>
                     </div>
                   </button>

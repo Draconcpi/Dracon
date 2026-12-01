@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 
 // GET - List all services (public)
 export async function GET() {
@@ -51,6 +53,7 @@ export async function POST(request: NextRequest) {
         icon: icon || 'sparkles',
         order: order || 0,
         active: active ?? true,
+        translations: sanitizeTranslations(body.translations, TRANSLATABLE.service) as Prisma.InputJsonObject | undefined,
       },
     });
 

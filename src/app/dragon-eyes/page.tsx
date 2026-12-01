@@ -13,7 +13,7 @@ import SectionHeading from '@/components/ui/SectionHeading';
 import { useReveal } from '@/components/motion/useReveal';
 import { constellationAt } from '@/lib/constellations';
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK, EASE } from '@/lib/gsap';
-import { useI18n } from '@/i18n';
+import { useI18n, useLocalized } from '@/i18n';
 
 const CONSTELLATION_BOX = 'mx-auto aspect-[4/3] w-full max-w-5xl sm:aspect-[2/1]';
 
@@ -36,6 +36,7 @@ interface Character {
   imageUrl: string | null;
   order: number;
   active: boolean;
+  translations?: { en?: Record<string, unknown> } | null;
 }
 
 interface Line {
@@ -184,12 +185,12 @@ function InteractiveConstellation({
   const activeCharId = selectedChar ?? hoveredChar;
   const activeChar = characters.find((c) => c.id === activeCharId);
 
-  // Portuguese comes from the admin (DB); English uses the built-in translation when one exists
+  // Admin translations win; the built-in English copy covers the original seven guardians
   const getName = useCallback(
     (char: Character) => {
       const key = `dragonEyes.characters.${char.charId}.name`;
       const value = t(key);
-      return locale === 'en' && value !== key ? value : char.name;
+      return locale === 'en' && !char.translations?.en?.name && value !== key ? value : char.name;
     },
     [t, locale]
   );
@@ -287,10 +288,10 @@ function InteractiveConstellation({
 function CharacterDetail({ char: c }: { char: Character }) {
   const { t, locale } = useI18n();
 
-  // Portuguese comes from the admin (DB); English uses the built-in translation when one exists
+  // Admin translations win; the built-in English copy covers the original seven guardians
   const localized = (field: 'name' | 'role' | 'description') => {
     const key = `dragonEyes.characters.${c.charId}.${field}`;
-    return locale === 'en' && t(key) !== key ? t(key) : c[field];
+    return locale === 'en' && !c.translations?.en?.[field] && t(key) !== key ? t(key) : c[field];
   };
   const charName = localized('name');
   const charRole = localized('role');
@@ -350,10 +351,13 @@ function CharacterDetail({ char: c }: { char: Character }) {
 export default function DragonEyesPage() {
   const { t } = useI18n();
   const page = useRef<HTMLDivElement>(null);
-  const [characters, setCharacters] = useState<Character[]>([]);
+  const [rawCharacters, setCharacters] = useState<Character[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
-  const [loreSections, setLoreSections] = useState<LoreSection[]>([]);
-  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
+  const [rawLore, setLoreSections] = useState<LoreSection[]>([]);
+  const [rawGallery, setGalleryItems] = useState<GalleryItem[]>([]);
+  const characters = useLocalized(rawCharacters);
+  const loreSections = useLocalized(rawLore);
+  const galleryItems = useLocalized(rawGallery);
   const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {

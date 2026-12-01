@@ -8,6 +8,7 @@ import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { NAV_LINKS } from '@/lib/constants';
 import { useI18n } from '@/i18n';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
+import DecryptedText from '@/components/reactbits/DecryptedText';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -58,7 +59,7 @@ export default function Navbar() {
         />
 
         {/* Logo */}
-        <Link href="/" className="relative flex items-center">
+        <Link href="/" className="relative flex min-h-11 items-center">
           <Image
             src="/images/logo.png"
             alt="Dracon"
@@ -90,7 +91,9 @@ export default function Navbar() {
                     <span className="absolute -bottom-[3px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-dracon-orange-200 shadow-[0_0_8px_2px_rgba(251,146,60,0.7)]" />
                   </motion.span>
                 )}
-                <span className="relative z-10">{navLabels[link.href] || link.label}</span>
+                <span className="relative z-10">
+                  <DecryptedText text={navLabels[link.href] || link.label} speed={40} maxIterations={9} />
+                </span>
               </Link>
             );
           })}
@@ -105,7 +108,7 @@ export default function Navbar() {
           aria-label={isMobileOpen ? t('common.close') : t('common.menu')}
           aria-expanded={isMobileOpen}
           onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="relative flex h-8 w-8 flex-col items-center justify-center gap-1.5 md:hidden"
+          className="relative -mr-2 flex h-11 w-11 flex-col items-center justify-center gap-1.5 md:hidden"
         >
           <motion.span
             animate={isMobileOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}

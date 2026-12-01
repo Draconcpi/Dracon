@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 
 // GET - List all lore sections
 export async function GET() {
@@ -42,6 +44,7 @@ export async function POST(request: NextRequest) {
         text,
         chapter: chapter ?? 0,
         order: order ?? 0,
+        translations: sanitizeTranslations(body.translations, TRANSLATABLE.lore) as Prisma.InputJsonObject | undefined,
       },
     });
 

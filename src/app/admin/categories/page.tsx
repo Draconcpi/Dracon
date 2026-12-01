@@ -2,14 +2,17 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Languages, Pencil, Plus, Trash2 } from 'lucide-react';
 import MagicButton from '@/components/ui/MagicButton';
+import TranslationFields, { readTranslations, toTranslationsPayload } from '@/components/admin/TranslationFields';
+import { missingTranslations, TRANSLATABLE, type TranslatedFields } from '@/lib/translations';
 
 interface Category {
   id: string;
   name: string;
   slug: string;
   description: string | null;
+  translations: unknown;
   _count?: { portfolioItems: number };
 }
 
@@ -19,6 +22,7 @@ export default function AdminCategoriesPage() {
   const [editingItem, setEditingItem] = useState<Category | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [english, setEnglish] = useState<TranslatedFields>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => { fetchData(); }, []);
@@ -33,7 +37,7 @@ export default function AdminCategoriesPage() {
   };
 
   const resetForm = () => {
-    setName(''); setDescription(''); setEditingItem(null); setShowForm(false);
+    setName(''); setDescription(''); setEnglish({}); setEditingItem(null); setShowForm(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -44,7 +48,7 @@ export default function AdminCategoriesPage() {
     const res = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, description }),
+      body: JSON.stringify({ name, description, translations: toTranslationsPayload(english) }),
     });
     if (res.ok) { resetForm(); fetchData(); }
   };
@@ -75,7 +79,7 @@ export default function AdminCategoriesPage() {
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dracon-void/90 backdrop-blur-sm"
             onClick={() => resetForm()}>
             <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }}
-              className="bg-dracon-midnight border border-dracon-purple-800/30 rounded-xl p-8 w-full max-w-md"
+              className="bg-dracon-midnight border border-dracon-purple-800/30 rounded-xl p-8 w-full max-w-md max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}>
               <h2 className="text-xl font-display font-bold text-white mb-6">
                 {editingItem ? 'Editar Categoria' : 'Nova Categoria'}
@@ -89,6 +93,14 @@ export default function AdminCategoriesPage() {
                   <label className="block text-sm text-gray-300 mb-1">Descrição</label>
                   <textarea className="input-arcane" value={description} onChange={(e) => setDescription(e.target.value)} />
                 </div>
+                <TranslationFields
+                  value={english}
+                  onChange={setEnglish}
+                  fields={[
+                    { key: 'name', label: 'Name', source: name },
+                    { key: 'description', label: 'Description', source: description, multiline: true },
+                  ]}
+                />
                 <div className="flex gap-3 pt-2">
                   <MagicButton type="submit">{editingItem ? 'Salvar' : 'Criar'}</MagicButton>
                   <MagicButton variant="secondary" onClick={resetForm}>Cancelar</MagicButton>
@@ -107,8 +119,13 @@ export default function AdminCategoriesPage() {
               <span className="text-dracon-purple-400 text-sm">{cat._count?.portfolioItems || 0} obras</span>
             </div>
             <p className="text-gray-500 text-sm mb-4">{cat.description || 'Sem descrição'}</p>
+            {missingTranslations(cat as unknown as Record<string, unknown>, TRANSLATABLE.category).length > 0 && (
+              <p className="mb-3 flex items-center gap-1 text-xs text-amber-300">
+                <Languages className="h-3 w-3" /> Tradução EN pendente
+              </p>
+            )}
             <div className="flex gap-2">
-              <button onClick={() => { setName(cat.name); setDescription(cat.description || ''); setEditingItem(cat); setShowForm(true); }}
+              <button onClick={() => { setName(cat.name); setDescription(cat.description || ''); setEnglish(readTranslations(cat)); setEditingItem(cat); setShowForm(true); }}
                 className="inline-flex items-center gap-1.5 px-3 py-1 text-sm text-dracon-purple-400 hover:text-dracon-purple-300 border border-dracon-purple-800/30 rounded hover:border-dracon-purple-600/50 transition-all">
                 <Pencil className="h-3.5 w-3.5" /> Editar
               </button>

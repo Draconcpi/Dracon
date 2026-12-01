@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
+import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 
 // PUT - Update gallery item (admin only)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -20,9 +21,10 @@ export async function PUT(
     if (body.imageUrl !== undefined) updateData.imageUrl = body.imageUrl;
     if (body.accent !== undefined) updateData.accent = body.accent;
     if (body.order !== undefined) updateData.order = body.order;
+    if (body.translations !== undefined) updateData.translations = sanitizeTranslations(body.translations, TRANSLATABLE.gallery);
 
     const item = await prisma.constellationGallery.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: updateData,
     });
 
@@ -39,7 +41,7 @@ export async function PUT(
 // DELETE - Delete gallery item (admin only)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getSession();
@@ -47,7 +49,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Não autorizado.' }, { status: 401 });
     }
 
-    await prisma.constellationGallery.delete({ where: { id: params.id } });
+    await prisma.constellationGallery.delete({ where: { id: (await params).id } });
     return NextResponse.json({ success: true, message: 'Item de galeria deletado.' });
   } catch (error) {
     console.error('Gallery DELETE error:', error);

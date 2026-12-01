@@ -5,12 +5,19 @@ import Image from 'next/image';
 import { useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
-import { NAV_LINKS, SOCIAL_LINKS } from '@/lib/constants';
+import { NAV_LINKS } from '@/lib/constants';
 import { useI18n } from '@/i18n';
 import ConstellationDivider from '@/components/ui/ConstellationDivider';
 import ConstellationGlyph from '@/components/ui/ConstellationGlyph';
 import SocialIcon from '@/components/ui/SocialIcon';
 import { useReveal } from '@/components/motion/useReveal';
+import { useSiteProfile } from '@/components/layout/SiteProfile';
+
+const LEGAL_LINKS = [
+  { href: '/privacy', key: 'legal.privacy.title' },
+  { href: '/terms', key: 'legal.terms.title' },
+  { href: '/refund-policy', key: 'legal.refund.title' },
+] as const;
 
 const SOCIAL_NAMES: Record<string, string> = {
   instagram: 'Instagram',
@@ -22,6 +29,7 @@ const SOCIAL_NAMES: Record<string, string> = {
 export default function Footer() {
   const pathname = usePathname();
   const { t } = useI18n();
+  const { company, social } = useSiteProfile();
   const root = useRef<HTMLElement>(null);
   useReveal(root, [pathname]);
   if (pathname.startsWith('/admin')) return null;
@@ -61,17 +69,17 @@ export default function Footer() {
             <h2 id="footer-nav" className="font-display text-base font-semibold text-dracon-starlight">
               {t('footer.navigation')}
             </h2>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-3">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
                     aria-current={pathname === link.href ? 'page' : undefined}
-                    className={`link-underline pb-0.5 transition-colors duration-300 ${
+                    className={`inline-flex min-h-11 items-center transition-colors duration-300 ${
                       pathname === link.href ? 'text-dracon-orange-200' : 'text-dracon-mist hover:text-white'
                     }`}
                   >
-                    {navLabels[link.href] || link.label}
+                    <span className="link-underline pb-0.5">{navLabels[link.href] || link.label}</span>
                   </Link>
                 </li>
               ))}
@@ -79,15 +87,17 @@ export default function Footer() {
           </nav>
 
           <div data-reveal="rise" className="md:col-span-3">
-            <h2 className="font-display text-base font-semibold text-dracon-starlight">{t('footer.social')}</h2>
-            <ul className="mt-5 space-y-3">
-              {Object.entries(SOCIAL_LINKS).map(([name, url]) => (
+            {Object.keys(social).length > 0 && (
+              <>
+                <h2 className="font-display text-base font-semibold text-dracon-starlight">{t('footer.social')}</h2>
+                <ul className="mt-3 mb-8">
+                  {Object.entries(social).map(([name, url]) => (
                 <li key={name}>
                   <a
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-3 text-dracon-mist transition-colors duration-300 hover:text-white"
+                    className="group inline-flex min-h-11 items-center gap-3 text-dracon-mist transition-colors duration-300 hover:text-white"
                   >
                     <span className="flex h-8 w-8 items-center justify-center rounded-full border border-dracon-purple-100/20 transition-colors duration-300 group-hover:border-dracon-orange-300/60 group-hover:text-dracon-orange-200">
                       <SocialIcon name={name} className="h-3.5 w-3.5" />
@@ -95,14 +105,40 @@ export default function Footer() {
                     {SOCIAL_NAMES[name] ?? name}
                   </a>
                 </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <h2 className="font-display text-base font-semibold text-dracon-starlight">{t('footer.legal')}</h2>
+            <ul className="mt-3">
+              {LEGAL_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={pathname === link.href ? 'page' : undefined}
+                    className={`inline-flex min-h-11 items-center transition-colors duration-300 ${
+                      pathname === link.href ? 'text-dracon-orange-200' : 'text-dracon-mist hover:text-white'
+                    }`}
+                  >
+                    <span className="link-underline pb-0.5">{t(link.key)}</span>
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
         </div>
 
         <div data-reveal="line" className="rule-orbit mt-16" />
-        <div className="mt-6 flex flex-col gap-2 text-sm text-dracon-dust md:flex-row md:items-center md:justify-between">
-          <p>{t('footer.copyright', { year: new Date().getFullYear().toString() })}</p>
+        <div className="mt-6 flex flex-col gap-2 text-sm text-dracon-dust md:flex-row md:items-start md:justify-between">
+          <div className="space-y-1">
+            <p>{t('footer.copyright', { year: new Date().getFullYear().toString() })}</p>
+            <p className="max-w-[70ch]">{t('footer.artworkRights')}</p>
+            {(company.name || company.document) && (
+              <p>
+                {[company.name, company.document, company.address].filter(Boolean).join(' · ')}
+              </p>
+            )}
+          </div>
           <p>{t('footer.madeWith')}</p>
         </div>
       </div>

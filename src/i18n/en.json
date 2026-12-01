@@ -20,6 +20,8 @@
     "social": "Social",
     "email": "contact@dracon.art",
     "copyright": "© {year} Dracon. All rights reserved.",
+    "artworkRights": "All artwork shown is protected by copyright (Brazilian Law 9,610/1998). Copying, reproducing or using it to train artificial intelligence without permission is prohibited.",
+    "legal": "Legal information",
     "madeWith": "Made with ✦ and magic"
   },
   "home": {
@@ -102,7 +104,7 @@
         { "year": "2021", "title": "First Constellations", "description": "Development of a unique visual style — combining astrology, magic and arcane elements." },
         { "year": "2022", "title": "The Portal Opens", "description": "First professional concept art and illustration projects for clients and indie studios." },
         { "year": "2023", "title": "Runes in Motion", "description": "Expansion into the world of 2D animation, bringing life to the created universes through motion graphics." },
-        { "year": "2024", "title": "The Dracon Universe", "description": "Consolidation of the brand as a reference in mystic art, fantasy and immersive visual universes." }
+        { "year": "2024", "title": "The Dracon Universe", "description": "Consolidation of the Dracon brand and visual universe, focused on mystic art, fantasy and immersive worlds." }
       ]
     }
   },
@@ -219,13 +221,13 @@
         { "title": "Quote", "description": "Receive a detailed quote and delivery timeline." },
         { "title": "Sketch", "description": "Approval of the initial sketch before final art." },
         { "title": "Creation", "description": "Art development with progress updates." },
-        { "title": "Review", "description": "Final adjustments to ensure your satisfaction." },
+        { "title": "Review", "description": "Final adjustments within the revisions agreed in the quote." },
         { "title": "Delivery", "description": "Final files in high resolution ready for use." }
       ]
     },
     "form": {
       "title": "Request a Quote",
-      "subtitle": "Fill out the form below and I'll get back to you within 48 hours.",
+      "subtitle": "Tell me your idea. The reply goes to the email you provide, with questions or a written quote.",
       "name": "Name",
       "namePlaceholder": "Your name",
       "email": "Email",
@@ -239,7 +241,7 @@
       "descriptionPlaceholder": "Describe your vision, references, characters, settings... the more details, the better!",
       "submit": "Submit Request",
       "sending": "Sending...",
-      "success": "Request sent. You will get a reply within 48 hours.",
+      "success": "Request sent. The reply will go to the email you provided.",
       "error": "The request could not be sent. Check your connection and try again."
     }
   },
@@ -252,7 +254,7 @@
       "email": "Email",
       "emailAddress": "contact@dracon.art",
       "response": "Response Time",
-      "responseText": "I respond within 48 hours",
+      "responseText": "Usually within 2 business days",
       "social": "Social Media"
     },
     "form": {
@@ -264,7 +266,7 @@
       "subjectPlaceholder": "What would you like to talk about?",
       "message": "Message *",
       "messagePlaceholder": "Write your message here... describe your project, ideas, visual references, or any other relevant information.",
-      "success": "Message sent successfully! I'll get back to you soon.",
+      "success": "Message sent! The reply will go to the email you provided.",
       "error": "Error sending message. Please try again.",
       "submit": "Send Message",
       "sending": "Sending..."
@@ -317,6 +319,229 @@
       "subtitle": "Dragon Eyes is a constantly evolving project. New characters, chapters and art will be added as the universe expands.",
       "ctaPortfolio": "View Full Portfolio",
       "ctaFollow": "Follow the Project"
+    }
+  },
+  "video": {
+    "play": "Play video",
+    "badge": "Video",
+    "notice": "When you press play, the video loads from the platform where it is hosted."
+  },
+  "legal": {
+    "updatedOn": "December 1, 2026",
+    "contents": "On this page",
+    "consent": {
+      "before": "I have read and accept the",
+      "after": ". My data will only be used to reply to this message."
+    },
+    "cookies": {
+      "label": "Cookie notice",
+      "notice": "This site uses no tracking or advertising cookies. We only store your chosen language and this notice in your browser; external videos load only if you press play.",
+      "more": "Learn more",
+      "accept": "Got it"
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "How {company} handles personal data on this site, under Brazil's General Data Protection Law (LGPD, Law 13,709/2018). Last updated: {updated}.",
+      "sections": [
+        {
+          "id": "controlador",
+          "title": "Who looks after your data",
+          "body": [
+            "{company}{document} is the controller of the personal data processed on this site.",
+            "For any privacy matter, write to {email}. This is also the channel to reach the data protection officer (LGPD art. 41)."
+          ]
+        },
+        {
+          "id": "dados",
+          "title": "What we collect",
+          "body": [
+            "Contact and quote forms: name, email, subject, the message you write and the date you accepted this policy. We do not ask for ID numbers, phone, address or sensitive data; please do not include them in your message.",
+            "Browsing: your IP address is used for a few moments, in memory, to block form abuse, and is not saved to the database. The hosting provider logs technical access data (IP, date, page visited) for a short period, for security and operation.",
+            "This site is not intended for people under 18 without a legal guardian."
+          ]
+        },
+        {
+          "id": "finalidades",
+          "title": "Why we use it and the legal basis",
+          "body": [
+            "Replying to your message and preparing quotes: consent (art. 7, I) and pre-contractual steps at your request (art. 7, V).",
+            "Meeting legal and tax obligations if a commission is agreed (art. 7, II), and performing the contract (art. 7, V).",
+            "Keeping the site secure: legitimate interest (art. 7, IX).",
+            "We do not use your data for advertising, do not profile your behaviour and do not sell data."
+          ]
+        },
+        {
+          "id": "compartilhamento",
+          "title": "Who the data is shared with",
+          "body": [
+            "Data is not sold or handed over. It is stored with providers that run the site on our behalf: Vercel Inc. (hosting) and Neon Inc. (database). Hosting may process data outside Brazil, with the safeguards required by LGPD art. 33.",
+            "Data may also be shared when required by law or a court order."
+          ]
+        },
+        {
+          "id": "terceiros",
+          "title": "Third-party content",
+          "body": [
+            "Portfolio videos hosted on YouTube, Vimeo or Google Drive load only when you click play. From that click on, the platform may collect data under its own privacy policy.",
+            "Links to social networks lead to sites with their own policies. Fonts are served by this site itself, with no connection to Google."
+          ]
+        },
+        {
+          "id": "cookies",
+          "title": "Cookies and browser storage",
+          "body": [
+            "We use no analytics, tracking or advertising cookies.",
+            "We only use: the browser's local storage to remember your language and that you have seen the cookie notice; and a technical session cookie, only in the admin area, for the administrator's login.",
+            "You can delete this data in your browser settings at any time. If we ever use non-essential cookies, we will ask for your consent first."
+          ]
+        },
+        {
+          "id": "retencao",
+          "title": "How long we keep it",
+          "body": [
+            "Messages are kept for as long as needed to reply and negotiate. Without a commission, they are deleted within 12 months.",
+            "With a commission, the necessary data is kept for the legal periods (for example tax and consumer law) and then deleted."
+          ]
+        },
+        {
+          "id": "direitos",
+          "title": "Your rights",
+          "body": [
+            "Under LGPD art. 18 you may ask for: confirmation that we process your data, access, correction, anonymisation, blocking or deletion, portability, information on who we share it with, and you may withdraw consent at any time.",
+            "To exercise any right, write to {email}. We reply within 15 days. You may also complain to Brazil's National Data Protection Authority (ANPD) at gov.br/anpd."
+          ]
+        },
+        {
+          "id": "seguranca",
+          "title": "Security",
+          "body": [
+            "The site uses an encrypted connection (HTTPS); the admin area requires a password, stored encrypted; the database only accepts authenticated access.",
+            "No system is immune to failure. If an incident could cause relevant risk, we will notify you and the ANPD, as required by LGPD art. 48."
+          ]
+        },
+        {
+          "id": "alteracoes",
+          "title": "Changes to this policy",
+          "body": [
+            "This policy may be updated. The date at the top shows the version in force, and relevant changes will be highlighted on the site."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "intro": "Rules for using this site and commissioning work from {company}{document}. By using the site or commissioning work, you agree to these terms. Last updated: {updated}.",
+      "sections": [
+        {
+          "id": "site",
+          "title": "The site",
+          "body": [
+            "This site is a portfolio and a contact channel. Service descriptions and \"starting at\" prices are references: the price, deadline and scope of each commission only apply after a written quote that you accept."
+          ]
+        },
+        {
+          "id": "direitos-autorais",
+          "title": "Copyright",
+          "body": [
+            "All artwork, illustrations, animations, characters and texts on this site are authored by {company} and protected by Brazilian Law 9,610/1998, unless stated otherwise.",
+            "Without written permission you may not copy, reproduce, redistribute, sell, modify, use in products or use to train artificial intelligence systems. Sharing links to the pages is allowed."
+          ]
+        },
+        {
+          "id": "encomendas",
+          "title": "How commissions work",
+          "body": [
+            "Each commission starts with a written quote stating scope, stages, deadline, price, payment method, number of revisions and type of licence. Work begins after you accept it and make the agreed payment.",
+            "Deadlines count from the approval of the brief. If a stage depends on your reply, the deadline pauses until you answer. Revisions beyond those agreed may be charged, always with the price announced first."
+          ]
+        },
+        {
+          "id": "licenca",
+          "title": "Licence to use the work",
+          "body": [
+            "Unless the quote says otherwise, authorship and copyright stay with the artist; moral rights cannot be transferred (art. 27 of Law 9,610/1998).",
+            "You receive the licence described in the quote: personal use or, when contracted, commercial use. The artist may show the work in the portfolio and on social media, unless the quote includes confidentiality."
+          ]
+        },
+        {
+          "id": "material-do-cliente",
+          "title": "Material you send",
+          "body": [
+            "You confirm you have the right to use the references, characters and brands you send. We do not accept commissions that infringe third-party rights or the law."
+          ]
+        },
+        {
+          "id": "pagamentos",
+          "title": "Payments, cancellations and refunds",
+          "body": [
+            "Withdrawal, cancellation and refund rules are in the Refund Policy, which is part of these terms."
+          ]
+        },
+        {
+          "id": "idade",
+          "title": "Age to commission",
+          "body": [
+            "You must be 18 or be represented or assisted by a legal guardian."
+          ]
+        },
+        {
+          "id": "responsabilidade",
+          "title": "Availability and liability",
+          "body": [
+            "The site may be offline for maintenance or provider failures. Nothing in these terms limits the rights guaranteed by Brazil's Consumer Protection Code."
+          ]
+        },
+        {
+          "id": "foro",
+          "title": "Governing law and venue",
+          "body": [
+            "These terms follow Brazilian law. You may bring any dispute in the courts of your own domicile (Consumer Protection Code, art. 101, I). Questions: {email}."
+          ]
+        }
+      ]
+    },
+    "refund": {
+      "title": "Refund Policy",
+      "intro": "Withdrawal, cancellation and refund rules for commissions, under Brazil's Consumer Protection Code (Law 8,078/1990). Last updated: {updated}.",
+      "sections": [
+        {
+          "id": "arrependimento",
+          "title": "Right of withdrawal",
+          "body": [
+            "Contracts made online can be cancelled within 7 calendar days of accepting the quote or paying, with a full refund of what was paid (Consumer Protection Code, art. 49)."
+          ]
+        },
+        {
+          "id": "cancelamento",
+          "title": "Cancelling after 7 days",
+          "body": [
+            "You may cancel at any time. We refund the stages not yet started, following the stages in the accepted quote.",
+            "Stages already delivered or in progress may be charged in proportion to the work done, and their files are handed to you."
+          ]
+        },
+        {
+          "id": "atraso",
+          "title": "Late delivery",
+          "body": [
+            "If the agreed deadline is missed for reasons on our side, you choose: a new deadline, a proportional discount, or cancellation with a refund of everything paid for undelivered stages."
+          ]
+        },
+        {
+          "id": "defeitos",
+          "title": "Problems with the delivered work",
+          "body": [
+            "If a delivered file has a technical defect or does not match what the quote agreed, we fix it at no cost. If it cannot be fixed, you may ask for a discount or a refund (Consumer Protection Code, art. 20).",
+            "You have 30 days from delivery to report the problem (art. 26, I). Changes of taste after approving a stage are not defects: they follow the number of revisions in the quote."
+          ]
+        },
+        {
+          "id": "como-pedir",
+          "title": "How to ask",
+          "body": [
+            "Write to {email} with your name and the commission's subject. Refunds go back through the same payment method within 10 business days of confirming the request."
+          ]
+        }
+      ]
     }
   },
   "notFound": {

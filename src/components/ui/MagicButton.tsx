@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ReactNode } from 'react';
+import StarBorder from '@/components/reactbits/StarBorder';
 
 interface MagicButtonProps {
   children: ReactNode;
@@ -20,6 +21,12 @@ const VARIANTS = {
   fire: 'btn-fire',
 };
 
+const STAR_COLORS = {
+  primary: '#f5d0fe',
+  secondary: '#c084fc',
+  fire: '#fff7ed',
+};
+
 export default function MagicButton({
   children,
   onClick,
@@ -35,6 +42,7 @@ export default function MagicButton({
 
   const inner = (
     <>
+      {!disabled && <StarBorder color={STAR_COLORS[variant]} />}
       <span className="relative z-10 flex items-center justify-center gap-2">{children}</span>
       {!disabled && <span aria-hidden className="btn-shine" />}
     </>
