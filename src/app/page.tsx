@@ -232,7 +232,6 @@ function LatestOrbit({ items, loading }: { items: PortfolioItem[]; loading: bool
 
   return (
     <section ref={section} aria-labelledby="ultimas-artes" className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-24">
-      <ConstellationDivider />
       <div className="section-container mb-12 flex w-full flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <SplitText id="ultimas-artes" text={t('home.carousel.title')} className="display text-[clamp(2.25rem,4.6vw,3.75rem)]" />
