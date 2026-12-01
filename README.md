@@ -212,6 +212,19 @@ https://drive.google.com/file/d/SEU_ID_AQUI/preview
    | `NEXT_PUBLIC_SITE_URL` | Domínio final com `https://` |
 3. O build roda `prisma db push`, que só aplica mudanças **aditivas** do schema; mudanças destrutivas fazem o build falhar e o site anterior continua no ar.
 4. Primeiro acesso: rode o seed localmente apontando para o banco de produção, com `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD` definidos só no seu terminal.
+5. Confira a configuração em **`https://SEU_DOMINIO/api/health`**: deve mostrar `database`, `jwtSecret` e `adminAccount` como `true`.
+
+> Mudou alguma variável de ambiente na Vercel? Ela só vale depois de **Deployments → ⋯ → Redeploy**.
+
+### Esqueceu a senha do admin
+
+Com a `DATABASE_URL` de produção no `.env` local (PowerShell):
+
+```powershell
+$env:ADMIN_EMAIL="seu@email.com"; $env:ADMIN_PASSWORD="nova-senha-com-12+caracteres"; npm run admin:reset
+```
+
+Cria o administrador se ele não existir e encerra todas as sessões abertas.
 
 ### Checklist de segurança
 

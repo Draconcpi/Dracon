@@ -4,6 +4,7 @@ import { SignJWT, jwtVerify } from 'jose';
 
 export const AUTH_COOKIE = 'dracon-auth-token';
 const DEV_SECRET = 'dracon-secret-key-change-in-production';
+const MIN_SECRET_LENGTH = 32;
 
 export interface JWTPayload {
   userId: string;
@@ -11,13 +12,16 @@ export interface JWTPayload {
   role: string;
 }
 
+export function isJwtConfigured() {
+  return process.env.NODE_ENV !== 'production' || (process.env.JWT_SECRET?.length ?? 0) >= MIN_SECRET_LENGTH;
+}
+
 // A known fallback secret in production would let anyone forge an admin session
 function getSecret() {
-  const secret = process.env.JWT_SECRET;
-  if (process.env.NODE_ENV === 'production' && (!secret || secret.length < 32)) {
+  if (!isJwtConfigured()) {
     throw new Error('JWT_SECRET ausente ou curto demais (mínimo 32 caracteres) em produção.');
   }
-  return new TextEncoder().encode(secret || DEV_SECRET);
+  return new TextEncoder().encode(process.env.JWT_SECRET || DEV_SECRET);
 }
 
 export async function signToken(payload: JWTPayload): Promise<string> {

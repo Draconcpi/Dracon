@@ -1,13 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
+import { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { signToken, getAuthCookieOptions } from '@/lib/auth';
+import { isJwtConfigured } from '@/lib/jwt';
 import { rateLimit, getClientIp } from '@/lib/utils';
 
 // Compared against when the email is unknown, so response time doesn't reveal which emails exist
 const DUMMY_HASH = bcrypt.hashSync('timing-equaliser-not-a-password', 12);
 
 export async function POST(request: NextRequest) {
+  // Configuration problems are reported plainly: otherwise they look like a wrong password
+  if (!isJwtConfigured()) {
+    return NextResponse.json(
+      { success: false, error: 'Servidor sem JWT_SECRET válido (mínimo 32 caracteres). Configure na Vercel e faça Redeploy.' },
+      { status: 503 }
+    );
+  }
+
   try {
     const ip = getClientIp(request);
     if (!rateLimit(`login:${ip}`, 5, 60000)) {
@@ -58,6 +68,12 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     console.error('Login error:', error);
+    if (error instanceof Prisma.PrismaClientInitializationError) {
+      return NextResponse.json(
+        { success: false, error: 'O servidor não conseguiu conectar ao banco de dados. Confira a DATABASE_URL na Vercel e faça Redeploy.' },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: 'Erro interno do servidor.' },
       { status: 500 }
