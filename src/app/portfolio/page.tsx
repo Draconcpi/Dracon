@@ -128,7 +128,7 @@ function Lightbox({
       className="fixed inset-0 z-[100] flex flex-col bg-dracon-void/95 backdrop-blur-md lg:flex-row"
       onClick={onClose}
     >
-      <div className="relative min-h-0 flex-1 p-4 pt-20 sm:p-8 sm:pt-20 lg:p-12" onClick={(e) => e.stopPropagation()}>
+      <div className="relative h-[62svh] flex-none p-3 pt-16 sm:p-8 sm:pt-20 lg:h-auto lg:min-h-0 lg:flex-1 lg:p-12" onClick={(e) => e.stopPropagation()}>
         <div data-flip-id={`art-${item.id}`} data-lightbox-media className="relative h-full w-full">
           {item.videoUrl ? (
             <VideoEmbed key={item.id} url={item.videoUrl} title={item.title} poster={item.imageUrl || null} className="rounded-xl" />
@@ -146,15 +146,15 @@ function Lightbox({
       </div>
 
       <aside
-        className="relative flex w-full flex-col border-t border-white/10 bg-dracon-midnight/80 p-6 sm:p-8 lg:w-[420px] lg:border-l lg:border-t-0 lg:p-10"
+        className="relative flex min-h-0 w-full flex-1 flex-col border-t border-white/10 bg-dracon-midnight/80 p-5 sm:p-8 lg:w-[420px] lg:flex-none lg:border-l lg:border-t-0 lg:p-10"
         onClick={(e) => e.stopPropagation()}
       >
-        <div data-lb-copy className="flex-1 overflow-y-auto">
+        <div data-lb-copy className="min-h-0 flex-1 overflow-y-auto">
           <p className="meta">{item.category.name}</p>
-          <h2 id="lightbox-title" className="display mt-3 text-[clamp(1.75rem,3vw,2.5rem)]">
+          <h2 id="lightbox-title" className="display mt-2 text-[clamp(1.35rem,3vw,2.5rem)] sm:mt-3">
             {item.title}
           </h2>
-          <p className="text-pretty mt-5 leading-relaxed text-dracon-mist">{item.description}</p>
+          <p className="text-pretty mt-3 text-[0.95rem] leading-relaxed text-dracon-mist sm:mt-5 sm:text-base">{item.description}</p>
           {item.tags.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-2">
               {item.tags.map((tag) => (
@@ -166,7 +166,7 @@ function Lightbox({
           )}
         </div>
 
-        <div className="mt-8 flex items-center justify-between gap-4">
+        <div className="mt-4 flex items-center justify-between gap-4 sm:mt-8">
           <p className="num text-sm text-dracon-dust">
             {index + 1} / {items.length}
           </p>
