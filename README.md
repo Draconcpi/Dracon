@@ -211,7 +211,7 @@ https://drive.google.com/file/d/SEU_ID_AQUI/preview
    | `JWT_SECRET` | 48+ caracteres aleatórios: `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` |
    | `NEXT_PUBLIC_SITE_URL` | Domínio final com `https://` |
 3. O build roda `prisma db push`, que só aplica mudanças **aditivas** do schema; mudanças destrutivas fazem o build falhar e o site anterior continua no ar.
-4. Primeiro acesso: rode o seed localmente apontando para o banco de produção, com `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD` definidos só no seu terminal.
+4. Primeiro acesso: adicione na Vercel `ADMIN_EMAIL` e `ADMIN_PASSWORD` (12+ caracteres, sem aspas) e faça **Redeploy**. O build cria o administrador (ou atualiza a senha dele) — veja a linha `[sync-admin]` no log do build. Depois do primeiro login, apague `ADMIN_PASSWORD` da Vercel: enquanto ela existir, cada deploy volta a senha para esse valor.
 5. Confira a configuração em **`https://SEU_DOMINIO/api/health`**: deve mostrar `database`, `jwtSecret` e `adminAccount` como `true`.
 
 > Mudou alguma variável de ambiente na Vercel? Ela só vale depois de **Deployments → ⋯ → Redeploy**.
