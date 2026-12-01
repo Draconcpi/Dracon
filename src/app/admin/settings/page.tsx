@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { CircleCheck, LoaderCircle, Save, Type } from 'lucide-react';
+import { CircleCheck, KeyRound, LoaderCircle, Save, Type } from 'lucide-react';
 import MagicButton from '@/components/ui/MagicButton';
 
 const settingFields = [
@@ -54,6 +54,35 @@ export default function AdminSettingsPage() {
 
   const updateSetting = (key: string, value: string) => {
     setSettings((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const [passwordStatus, setPasswordStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  const changePassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value;
+    if (value('newPassword') !== value('confirmPassword')) {
+      setPasswordStatus({ ok: false, text: 'A confirmação não confere com a nova senha.' });
+      return;
+    }
+    setChangingPassword(true);
+    setPasswordStatus(null);
+    try {
+      const res = await fetch('/api/auth/password', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword: value('currentPassword'), newPassword: value('newPassword') }),
+      });
+      const data = await res.json();
+      setPasswordStatus({ ok: res.ok, text: data.message || data.error || 'Erro ao alterar a senha.' });
+      if (res.ok) form.reset();
+    } catch {
+      setPasswordStatus({ ok: false, text: 'Erro de conexão.' });
+    } finally {
+      setChangingPassword(false);
+    }
   };
 
   if (loading) return <div className="text-gray-400">Carregando...</div>;
@@ -110,6 +139,32 @@ export default function AdminSettingsPage() {
           )}
         </div>
       </div>
+
+      <form onSubmit={changePassword} className="card-arcane mt-8 max-w-2xl space-y-5 p-8">
+        <h2 className="flex items-center gap-2 font-display text-xl font-bold text-white">
+          <KeyRound className="h-5 w-5 text-dracon-orange-300" /> Senha do administrador
+        </h2>
+        <p className="text-sm text-gray-400">Mínimo de 12 caracteres. Ao trocar, todas as outras sessões abertas são encerradas.</p>
+        {[
+          { name: 'currentPassword', label: 'Senha atual', autoComplete: 'current-password' },
+          { name: 'newPassword', label: 'Nova senha', autoComplete: 'new-password' },
+          { name: 'confirmPassword', label: 'Confirme a nova senha', autoComplete: 'new-password' },
+        ].map((f) => (
+          <div key={f.name}>
+            <label htmlFor={f.name} className="mb-2 block text-sm font-medium text-gray-300">{f.label}</label>
+            <input id={f.name} name={f.name} type="password" autoComplete={f.autoComplete} minLength={f.name === 'currentPassword' ? 1 : 12} maxLength={200} className="input-arcane" required />
+          </div>
+        ))}
+        <div className="flex items-center gap-4">
+          <MagicButton type="submit" disabled={changingPassword}>
+            {changingPassword ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+            Alterar senha
+          </MagicButton>
+          {passwordStatus && (
+            <span role="status" className={`text-sm ${passwordStatus.ok ? 'text-green-400' : 'text-red-400'}`}>{passwordStatus.text}</span>
+          )}
+        </div>
+      </form>
     </div>
   );
 }

@@ -196,35 +196,30 @@ https://drive.google.com/file/d/SEU_ID_AQUI/preview
 ### 5. Acessar o Admin
 
 - URL: **http://localhost:3000/admin/login**
-- Email: `admin@dracon.art`
-- Senha: `dracon2024`
+- Email e senha: os valores de `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD` usados no seed
+- Troque a senha quando quiser em **Admin → Configurações → Senha do administrador**
 
 ---
 
-## 📦 Deploy
+## 📦 Deploy (Vercel + Neon)
 
-### Frontend → Vercel
+1. Importe o repositório no [Vercel](https://vercel.com).
+2. Em **Settings → Environment Variables** (Production), configure:
+   | Variável | Valor |
+   |---|---|
+   | `DATABASE_URL` | URL *pooled* do Neon (host com `-pooler`), com `?sslmode=require&pgbouncer=true&connect_timeout=15` |
+   | `JWT_SECRET` | 48+ caracteres aleatórios: `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` |
+   | `NEXT_PUBLIC_SITE_URL` | Domínio final com `https://` |
+3. O build roda `prisma db push`, que só aplica mudanças **aditivas** do schema; mudanças destrutivas fazem o build falhar e o site anterior continua no ar.
+4. Primeiro acesso: rode o seed localmente apontando para o banco de produção, com `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD` definidos só no seu terminal.
 
-1. Faça push do código para o GitHub
-2. Importe o repositório no [Vercel](https://vercel.com)
-3. Configure as variáveis de ambiente:
-   - `DATABASE_URL` (URL do Railway)
-   - `JWT_SECRET` (chave segura)
-   - `NEXT_PUBLIC_SITE_URL` (URL do Vercel)
-4. Deploy automático!
+### Checklist de segurança
 
-### Banco de Dados → Railway
-
-1. Crie uma conta no [Railway](https://railway.app)
-2. Crie um novo projeto PostgreSQL
-3. Copie a `DATABASE_URL` fornecida
-4. Configure no Vercel e execute o seed remoto
-
-```bash
-# Após configurar DATABASE_URL para o Railway:
-npx prisma db push
-npx tsx prisma/seed.ts
-```
+- `JWT_SECRET` forte e diferente do `.env` de desenvolvimento (sem ele o login do admin fica desativado em produção).
+- Nunca versionar `.env` (já está no `.gitignore`).
+- Se a senha antiga do seed (publicada em versões anteriores deste README) foi usada em produção, troque-a em Admin → Configurações.
+- Se a `DATABASE_URL` ou o `JWT_SECRET` já vazaram em algum lugar, gere novos (no Neon: *Reset password*).
+- Ative a autenticação em dois fatores nas contas do GitHub, Vercel e Neon.
 
 ---
 
@@ -264,7 +259,7 @@ Dracon/
 │   │       ├── messages/      # CRUD mensagens
 │   │       ├── services/      # CRUD serviços
 │   │       ├── settings/      # Configurações
-│   │       └── upload/        # Upload de imagens
+│   │       └── content/       # Textos do site
 │   ├── components/
 │   │   ├── layout/            # Navbar, Footer, PageTransition
 │   │   ├── ui/                # StarField, CosmicDust, GlowText, etc.
@@ -300,15 +295,6 @@ Dracon/
 12. **Webhooks** — Notificações Discord/Slack para novas mensagens
 13. **Cache** — Redis para cache de queries frequentes
 14. **Tests** — Testes unitários e E2E com Jest + Playwright
-
----
-
-## 📋 Credenciais de Teste
-
-| Campo | Valor |
-|-------|-------|
-| **Email** | admin@dracon.art |
-| **Senha** | dracon2024 |
 
 ---
 

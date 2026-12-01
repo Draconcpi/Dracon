@@ -7,12 +7,19 @@ async function main() {
   console.log('🐉 Seeding Dracon database...');
 
   // Create admin user
-  const hashedPassword = await bcrypt.hash('dracon2024', 12);
+  // Credentials come from the environment: a password in the repository would be public
+  const adminEmail = process.env.SEED_ADMIN_EMAIL;
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword || adminPassword.length < 12) {
+    throw new Error('Defina SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD (mínimo 12 caracteres) antes de rodar o seed.');
+  }
+
+  const hashedPassword = await bcrypt.hash(adminPassword, 12);
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@dracon.art' },
+    where: { email: adminEmail },
     update: {},
     create: {
-      email: 'admin@dracon.art',
+      email: adminEmail,
       name: 'Dracon Admin',
       password: hashedPassword,
       role: 'admin',

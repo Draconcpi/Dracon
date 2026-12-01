@@ -70,9 +70,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, data: character }, { status: 201 });
   } catch (error) {
     console.error('Characters POST error:', error);
-    const msg = error instanceof Error ? error.message : 'Erro ao criar personagem.';
     return NextResponse.json(
-      { success: false, error: msg },
+      { success: false, error: 'Erro ao criar personagem. Verifique se o ID já não existe.' },
       { status: 500 }
     );
   }

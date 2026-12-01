@@ -35,14 +35,19 @@ export function sanitizeInput(input: string): string {
     .trim();
 }
 
-// Simple rate limiter for API routes
+// Per-instance limiter: on serverless each warm instance counts separately, so it slows abuse rather than stopping it
 const rateLimitMap = new Map<string, { count: number; lastReset: number }>();
+const MAX_TRACKED = 5000;
 
 export function rateLimit(ip: string, limit: number = 10, windowMs: number = 60000): boolean {
   const now = Date.now();
   const record = rateLimitMap.get(ip);
 
   if (!record || now - record.lastReset > windowMs) {
+    if (rateLimitMap.size >= MAX_TRACKED) {
+      for (const [key, value] of rateLimitMap) if (now - value.lastReset > windowMs) rateLimitMap.delete(key);
+      if (rateLimitMap.size >= MAX_TRACKED) rateLimitMap.clear();
+    }
     rateLimitMap.set(ip, { count: 1, lastReset: now });
     return true;
   }
@@ -56,8 +61,11 @@ export function rateLimit(ip: string, limit: number = 10, windowMs: number = 600
 }
 
 export function getClientIp(request: Request): string {
+  // Vercel sets x-real-ip itself; x-forwarded-for's first hop can be supplied by the client
+  const real = request.headers.get('x-real-ip');
+  if (real) return real.trim();
   const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
+  if (forwarded) return forwarded.split(',').pop()!.trim();
   return '127.0.0.1';
 }
 

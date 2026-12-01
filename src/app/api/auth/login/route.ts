@@ -4,10 +4,13 @@ import prisma from '@/lib/prisma';
 import { signToken, getAuthCookieOptions } from '@/lib/auth';
 import { rateLimit, getClientIp } from '@/lib/utils';
 
+// Compared against when the email is unknown, so response time doesn't reveal which emails exist
+const DUMMY_HASH = bcrypt.hashSync('timing-equaliser-not-a-password', 12);
+
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request);
-    if (!rateLimit(ip, 5, 60000)) {
+    if (!rateLimit(`login:${ip}`, 5, 60000)) {
       return NextResponse.json(
         { success: false, error: 'Muitas tentativas. Tente novamente em 1 minuto.' },
         { status: 429 }
@@ -16,25 +19,17 @@ export async function POST(request: NextRequest) {
 
     const { email, password } = await request.json();
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password || email.length > 200 || password.length > 200) {
       return NextResponse.json(
         { success: false, error: 'Email e senha são obrigatórios.' },
         { status: 400 }
       );
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findFirst({ where: { email: { equals: email.trim(), mode: 'insensitive' } } });
+    const isValid = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
 
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: 'Credenciais inválidas.' },
-        { status: 401 }
-      );
-    }
-
-    const isValid = await bcrypt.compare(password, user.password);
-
-    if (!isValid) {
+    if (!user || !isValid) {
       return NextResponse.json(
         { success: false, error: 'Credenciais inválidas.' },
         { status: 401 }
