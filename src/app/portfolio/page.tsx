@@ -235,6 +235,7 @@ export default function PortfolioPage() {
   const page = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
+  const flipHeight = useRef(0);
   const openState = useRef<Flip.FlipState | null>(null);
   const [rawItems, setItems] = useState<PortfolioItem[]>([]);
   const [rawCategories, setCategories] = useState<Category[]>([]);
@@ -296,16 +297,22 @@ export default function PortfolioPage() {
 
   useReveal(page, [loading]);
 
+  const captureGrid = () => {
+    if (!grid.current) return;
+    flipState.current = Flip.getState(grid.current.querySelectorAll('[data-flip-item]'));
+    flipHeight.current = grid.current.offsetHeight;
+  };
+
   const chooseCategory = (slug: string) => {
     if (slug === activeCategory) return;
-    if (grid.current) flipState.current = Flip.getState(grid.current.querySelectorAll('[data-flip-item]'));
+    captureGrid();
     setActiveCategory(slug);
     setActiveSeries('all');
   };
 
   const chooseSeries = (key: string) => {
     if (key === activeSeries) return;
-    if (grid.current) flipState.current = Flip.getState(grid.current.querySelectorAll('[data-flip-item]'));
+    captureGrid();
     setActiveSeries(key);
   };
 
@@ -313,17 +320,24 @@ export default function PortfolioPage() {
   useGSAP(
     () => {
       const state = flipState.current;
-      if (!state) return;
+      const el = grid.current;
+      if (!state || !el) return;
       flipState.current = null;
       if (!window.matchMedia(MOTION_OK).matches) return;
-      Flip.from(state, {
+      const toHeight = el.offsetHeight;
+      const tl = Flip.from(state, {
         duration: 0.9,
         ease: 'expo.inOut',
         stagger: 0.02,
         absolute: true,
         onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.8, ease: EASE, delay: 0.25 }),
-        onComplete: () => ScrollTrigger.refresh(),
+        onComplete: () => {
+          gsap.set(el, { clearProps: 'height' });
+          ScrollTrigger.refresh();
+        },
       });
+      // Absolute cards leave the grid empty, so hold its height or the footer rises over the works
+      tl.fromTo(el, { height: flipHeight.current }, { height: toHeight, duration: 0.9, ease: 'expo.inOut' }, 0);
     },
     { scope: grid, dependencies: [activeCategory, activeSeries] }
   );
