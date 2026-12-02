@@ -120,6 +120,11 @@
     "emptyCategory": "Nenhuma obra nesta categoria ainda.",
     "prev": "Obra anterior",
     "next": "Próxima obra",
+    "series": {
+      "label": "Sequências",
+      "all": "Todas as obras",
+      "part": "Parte {n} de {total}"
+    },
     "categories": ["Ilustração", "Concept Art", "Animação", "Arte Digital Mística"],
     "items": [
       {
@@ -275,12 +280,18 @@
   "dragonEyes": {
     "hero": {
       "title": "DRAGON EYES",
-      "subtitle": "Sete estrelas. Sete guardiões. Uma constelação que guarda os segredos do poder mais antigo do cosmos."
+      "subtitle": "Sete estrelas. Sete guardiões. Uma constelação que guarda os segredos do poder mais antigo do cosmos.",
+      "status": "Jogo em desenvolvimento"
+    },
+    "updates": {
+      "title": "Diário de Desenvolvimento",
+      "subtitle": "Novidades, testes e bastidores do jogo, direto da forja."
     },
     "constellation": {
       "title": "A Constelação do Dragão",
       "subtitle": "Cada estrela representa um guardião cósmico. Explore seus segredos.",
-      "hint": "Passe o mouse ou toque numa estrela para conhecer o guardião."
+      "hint": "Passe o mouse ou toque numa estrela para conhecer o guardião.",
+      "featured": "Destaque"
     },
     "characters": {
       "lyra": { "name": "Lyra", "role": "A Vidente Estelar", "description": "Nascida sob a chuva de meteoros de Aldebaran, Lyra enxerga os fios do destino entrelaçados nas estrelas. Seus olhos refletem constelações que outros não podem ver." },

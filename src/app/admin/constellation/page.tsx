@@ -4,15 +4,21 @@ import { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  CalendarDays,
+  EyeOff,
   Images,
+  LayoutTemplate,
   Link2,
+  Newspaper,
   Pencil,
   Plus,
+  Save,
   ScrollText,
   Sparkles,
   Star,
   Trash2,
   TriangleAlert,
+  Video,
   type LucideIcon,
 } from 'lucide-react';
 import MagicButton from '@/components/ui/MagicButton';
@@ -21,8 +27,10 @@ import ConstellationGlyph from '@/components/ui/ConstellationGlyph';
 import ImageUrlField from '@/components/admin/ImageUrlField';
 import ConstellationEditor from '@/components/admin/ConstellationEditor';
 import TranslationFields, { readTranslations, toTranslationsPayload } from '@/components/admin/TranslationFields';
+import { DEFAULT_TEXTS, type ContentLocale, type ContentOverrides } from '@/i18n/editable';
+import { DE_DEFAULTS, safeHref, toDragonEyesSettings, type DragonEyesPageSettings } from '@/lib/dragonEyes';
 import type { TranslatedFields } from '@/lib/translations';
-import { slugify } from '@/lib/utils';
+import { formatDisplayDate, slugify, toDateInput } from '@/lib/utils';
 
 /* ─── Types ─────────────────────────────────────────────────── */
 interface Character {
@@ -37,6 +45,7 @@ interface Character {
   imageUrl: string | null;
   order: number;
   active: boolean;
+  featured?: boolean;
   translations?: unknown;
 }
 
@@ -66,7 +75,18 @@ interface Gallery {
   translations?: unknown;
 }
 
-type Tab = 'characters' | 'lines' | 'lore' | 'gallery';
+interface ProjectUpdate {
+  id: string;
+  title: string;
+  text: string;
+  date: string;
+  imageUrl: string | null;
+  videoUrl: string | null;
+  published: boolean;
+  translations?: unknown;
+}
+
+type Tab = 'page' | 'updates' | 'characters' | 'lines' | 'lore' | 'gallery';
 
 /* ─── Shared styles ─────────────────────────────────────────── */
 const inputClass =
@@ -80,6 +100,8 @@ export default function AdminConstellationPage() {
   const [lines, setLines] = useState<Line[]>([]);
   const [lore, setLore] = useState<Lore[]>([]);
   const [gallery, setGallery] = useState<Gallery[]>([]);
+  const [updates, setUpdates] = useState<ProjectUpdate[]>([]);
+  const [pageOptions, setPageOptions] = useState<DragonEyesPageSettings>(DE_DEFAULTS);
   const [loading, setLoading] = useState(true);
   const [charForm, setCharForm] = useState<{ character: Character | null; cx?: number; cy?: number } | null>(null);
 
@@ -92,6 +114,8 @@ export default function AdminConstellationPage() {
         setLines(json.data.lines);
         setLore(json.data.lore);
         setGallery(json.data.gallery);
+        setUpdates(json.data.updates ?? []);
+        setPageOptions({ ...DE_DEFAULTS, ...json.data.page });
       }
     } catch (err) {
       console.error(err);
@@ -137,6 +161,8 @@ export default function AdminConstellationPage() {
     { key: 'lines', label: 'Conexões', icon: Link2 },
     { key: 'lore', label: 'Lore', icon: ScrollText },
     { key: 'gallery', label: 'Galeria', icon: Images },
+    { key: 'updates', label: 'Diário do jogo', icon: Newspaper },
+    { key: 'page', label: 'Página', icon: LayoutTemplate },
   ];
 
   if (loading) return <div className="text-gray-400">Carregando...</div>;
@@ -148,7 +174,7 @@ export default function AdminConstellationPage() {
           Constelação — Dragon Eyes
         </h1>
         <p className="text-gray-400 text-sm mt-1">
-          Gerencie personagens, conexões, lore e galeria da constelação.
+          Gerencie personagens, conexões, lore, galeria, o diário do jogo e a aparência da página Dragon Eyes.
         </p>
       </div>
 
@@ -172,7 +198,7 @@ export default function AdminConstellationPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-8 border-b border-dracon-purple-800/20 pb-2">
+      <div className="flex flex-wrap gap-2 mb-8 border-b border-dracon-purple-800/20 pb-2">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -203,6 +229,8 @@ export default function AdminConstellationPage() {
       )}
       {tab === 'lore' && <LoreTab lore={lore} onRefresh={fetchAll} />}
       {tab === 'gallery' && <GalleryTab gallery={gallery} onRefresh={fetchAll} />}
+      {tab === 'updates' && <UpdatesTab updates={updates} onRefresh={fetchAll} />}
+      {tab === 'page' && <PageTab initial={pageOptions} onSaved={fetchAll} />}
 
       <AnimatePresence>
         {charForm && (
@@ -287,6 +315,11 @@ function CharactersTab({
                   {c.role}
                 </p>
               </div>
+              {c.featured && (
+                <span className="flex items-center gap-1 rounded bg-amber-400/15 px-2 py-0.5 text-xs text-amber-200">
+                  <Star className="h-3 w-3 fill-current" /> Destaque
+                </span>
+              )}
               {!c.active && (
                 <span className="text-xs bg-red-500/20 text-red-400 px-2 py-0.5 rounded">
                   Inativo
@@ -353,6 +386,7 @@ function CharacterFormModal({
   const [imageUrl, setImageUrl] = useState(character?.imageUrl ?? '');
   const [order, setOrder] = useState(character?.order ?? 0);
   const [active, setActive] = useState(character?.active ?? true);
+  const [featured, setFeatured] = useState(character?.featured ?? false);
   const [english, setEnglish] = useState<TranslatedFields>(() => readTranslations(character));
   const [saving, setSaving] = useState(false);
 
@@ -370,6 +404,7 @@ function CharacterFormModal({
       imageUrl: imageUrl.trim() || null,
       order: Number(order),
       active,
+      featured,
       translations: toTranslationsPayload(english),
     };
 
@@ -522,6 +557,21 @@ function CharacterFormModal({
               </label>
             </div>
           </div>
+
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-amber-300/25 bg-amber-400/[0.05] p-3">
+            <input
+              type="checkbox"
+              checked={featured}
+              onChange={(e) => setFeatured(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-amber-400"
+            />
+            <span className="text-sm text-gray-300">
+              <span className="flex items-center gap-1.5 font-medium text-amber-200">
+                <Star className="h-4 w-4 fill-current" /> Estrela em destaque
+              </span>
+              A estrela fica maior, com brilho dourado e raios de luz, e ganha um selo na lista.
+            </span>
+          </label>
 
           <TranslationFields
             value={english}
@@ -1061,6 +1111,463 @@ function GalleryTab({
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DEVELOPMENT LOG TAB (game updates)
+   ═══════════════════════════════════════════════════════════════ */
+function UpdatesTab({ updates, onRefresh }: { updates: ProjectUpdate[]; onRefresh: () => void }) {
+  const [form, setForm] = useState<{ update: ProjectUpdate | null } | null>(null);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Excluir esta atualização?')) return;
+    await fetch(`/api/constellation/updates/${id}`, { method: 'DELETE' });
+    onRefresh();
+  };
+
+  return (
+    <div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-gray-400">
+          {updates.length} atualização(ões) — aparecem na página Dragon Eyes, da mais recente para a mais antiga.
+        </p>
+        <MagicButton onClick={() => setForm({ update: null })}>
+          <Plus className="h-4 w-4" /> Nova Atualização
+        </MagicButton>
+      </div>
+
+      <div className="space-y-4">
+        {updates.map((u) => (
+          <div key={u.id} className="flex gap-4 rounded-xl border border-dracon-purple-800/20 bg-dracon-void/30 p-4">
+            <div className="relative h-20 w-28 flex-shrink-0 overflow-hidden rounded-lg bg-dracon-void">
+              <ArtImage
+                src={u.imageUrl}
+                alt={u.title}
+                fill
+                sizes="112px"
+                className="object-cover"
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center text-dracon-purple-400/60">
+                    {u.videoUrl ? <Video className="h-6 w-6" /> : <Newspaper className="h-6 w-6" />}
+                  </div>
+                }
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-dracon-purple-300">
+                <CalendarDays className="h-3.5 w-3.5" /> {formatDisplayDate(u.date, 'pt')}
+                {u.videoUrl && (
+                  <span className="flex items-center gap-1 rounded bg-white/5 px-2 py-0.5 text-gray-300">
+                    <Video className="h-3 w-3" /> Vídeo
+                  </span>
+                )}
+                {!u.published && (
+                  <span className="flex items-center gap-1 rounded bg-red-500/20 px-2 py-0.5 text-red-300">
+                    <EyeOff className="h-3 w-3" /> Rascunho
+                  </span>
+                )}
+              </div>
+              <h3 className="mt-1 truncate font-bold text-white">{u.title}</h3>
+              <p className="line-clamp-2 text-sm text-gray-400">{u.text}</p>
+            </div>
+            <div className="flex flex-shrink-0 gap-1 self-start">
+              <button onClick={() => setForm({ update: u })} title="Editar" className="rounded p-1.5 text-dracon-purple-300 hover:bg-white/5 hover:text-white">
+                <Pencil className="h-4 w-4" />
+              </button>
+              <button onClick={() => handleDelete(u.id)} title="Excluir" className="rounded p-1.5 text-red-400/60 hover:bg-white/5 hover:text-red-400">
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+        {updates.length === 0 && (
+          <p className="py-6 text-center text-sm text-gray-500">
+            Nenhuma atualização ainda. Use o diário para contar como o jogo está avançando.
+          </p>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {form && (
+          <UpdateFormModal
+            key={form.update?.id ?? 'new'}
+            update={form.update}
+            onClose={() => setForm(null)}
+            onSaved={() => {
+              setForm(null);
+              onRefresh();
+            }}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function UpdateFormModal({
+  update,
+  onClose,
+  onSaved,
+}: {
+  update: ProjectUpdate | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [title, setTitle] = useState(update?.title ?? '');
+  const [text, setText] = useState(update?.text ?? '');
+  const [date, setDate] = useState(update ? toDateInput(update.date) : toDateInput(new Date()));
+  const [imageUrl, setImageUrl] = useState(update?.imageUrl ?? '');
+  const [videoUrl, setVideoUrl] = useState(update?.videoUrl ?? '');
+  const [published, setPublished] = useState(update?.published ?? true);
+  const [english, setEnglish] = useState<TranslatedFields>(() => readTranslations(update));
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    const res = await fetch(update ? `/api/constellation/updates/${update.id}` : '/api/constellation/updates', {
+      method: update ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title,
+        text,
+        date,
+        imageUrl: imageUrl.trim() || null,
+        videoUrl: videoUrl.trim() || null,
+        published,
+        translations: toTranslationsPayload(english),
+      }),
+    });
+    setSaving(false);
+    if (res.ok) onSaved();
+    else alert((await res.json()).error || 'Erro ao salvar atualização.');
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-dracon-void/90 p-4 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.95 }}
+        animate={{ scale: 1 }}
+        exit={{ scale: 0.95 }}
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-dracon-purple-800/30 bg-dracon-midnight p-8"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 className="mb-6 font-display text-xl font-bold text-white">
+          {update ? 'Editar Atualização' : 'Nova Atualização do Jogo'}
+        </h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_180px]">
+            <div>
+              <label htmlFor="update-title" className={labelClass}>Título</label>
+              <input id="update-title" type="text" className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} required />
+            </div>
+            <div>
+              <label htmlFor="update-date" className={labelClass}>Data</label>
+              <input id="update-date" type="date" className={inputClass} value={date} onChange={(e) => setDate(e.target.value)} required />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="update-text" className={labelClass}>Texto (quebras de linha são mantidas)</label>
+            <textarea
+              id="update-text"
+              className={`${inputClass} min-h-[160px] resize-y`}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={10000}
+              required
+            />
+          </div>
+          <ImageUrlField value={imageUrl} onChange={setImageUrl} label="Imagem (opcional — vira capa do vídeo, se houver)" />
+          <div>
+            <label htmlFor="update-video" className={labelClass}>Vídeo (opcional — YouTube, Vimeo, Google Drive ou .mp4)</label>
+            <input
+              id="update-video"
+              type="url"
+              className={inputClass}
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://youtu.be/..."
+            />
+          </div>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="h-4 w-4 accent-purple-500" />
+            <span className="text-sm text-gray-300">Publicado (desmarque para salvar como rascunho)</span>
+          </label>
+          <TranslationFields
+            value={english}
+            onChange={setEnglish}
+            inputClassName={inputClass}
+            fields={[
+              { key: 'title', label: 'Title', source: title },
+              { key: 'text', label: 'Text', source: text, multiline: true },
+            ]}
+          />
+          <div className="flex gap-3 pt-2">
+            <MagicButton type="submit" variant="primary" disabled={saving}>
+              {update ? 'Salvar' : 'Publicar'}
+            </MagicButton>
+            <MagicButton type="button" variant="secondary" onClick={onClose}>
+              Cancelar
+            </MagicButton>
+          </div>
+        </form>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PAGE TAB (Dragon Eyes page look & copy)
+   ═══════════════════════════════════════════════════════════════ */
+type SectionToggle = 'showStatus' | 'showConstellation' | 'showUpdates' | 'showLore' | 'showGallery' | 'showCta';
+
+const PAGE_BLOCKS: {
+  title: string;
+  toggle?: { key: SectionToggle; label: string };
+  texts: { key: string; label: string; multiline?: boolean }[];
+}[] = [
+  {
+    title: 'Topo da página',
+    toggle: { key: 'showStatus', label: 'Mostrar selo de status (ex.: "Jogo em desenvolvimento")' },
+    texts: [
+      { key: 'dragonEyes.hero.status', label: 'Selo de status' },
+      { key: 'dragonEyes.hero.title', label: 'Título' },
+      { key: 'dragonEyes.hero.subtitle', label: 'Subtítulo', multiline: true },
+    ],
+  },
+  {
+    title: 'Constelação',
+    toggle: { key: 'showConstellation', label: 'Mostrar a constelação' },
+    texts: [
+      { key: 'dragonEyes.constellation.title', label: 'Título' },
+      { key: 'dragonEyes.constellation.subtitle', label: 'Subtítulo', multiline: true },
+      { key: 'dragonEyes.constellation.hint', label: 'Dica abaixo da constelação' },
+      { key: 'dragonEyes.constellation.featured', label: 'Selo das estrelas em destaque' },
+    ],
+  },
+  {
+    title: 'Diário do jogo',
+    toggle: { key: 'showUpdates', label: 'Mostrar o diário (aparece quando há atualizações publicadas)' },
+    texts: [
+      { key: 'dragonEyes.updates.title', label: 'Título' },
+      { key: 'dragonEyes.updates.subtitle', label: 'Subtítulo', multiline: true },
+    ],
+  },
+  {
+    title: 'História (lore)',
+    toggle: { key: 'showLore', label: 'Mostrar a história' },
+    texts: [
+      { key: 'dragonEyes.lore.title', label: 'Título' },
+      { key: 'dragonEyes.lore.chapterLabel', label: 'Palavra antes do número do capítulo' },
+    ],
+  },
+  {
+    title: 'Galeria',
+    toggle: { key: 'showGallery', label: 'Mostrar a galeria' },
+    texts: [
+      { key: 'dragonEyes.gallery.title', label: 'Título' },
+      { key: 'dragonEyes.gallery.subtitle', label: 'Subtítulo', multiline: true },
+    ],
+  },
+  {
+    title: 'Chamada final',
+    toggle: { key: 'showCta', label: 'Mostrar a chamada final com botões' },
+    texts: [
+      { key: 'dragonEyes.cta.title', label: 'Título' },
+      { key: 'dragonEyes.cta.subtitle', label: 'Subtítulo', multiline: true },
+      { key: 'dragonEyes.cta.ctaPortfolio', label: 'Texto do botão principal' },
+      { key: 'dragonEyes.cta.ctaFollow', label: 'Texto do botão secundário' },
+    ],
+  },
+  {
+    title: 'Página vazia',
+    texts: [{ key: 'dragonEyes.empty', label: 'Mensagem quando nenhuma seção tem conteúdo', multiline: true }],
+  },
+];
+
+const PAGE_TEXT_KEYS = PAGE_BLOCKS.flatMap((b) => b.texts.map((t) => t.key));
+const LOCALES: { id: ContentLocale; label: string }[] = [
+  { id: 'pt', label: 'Português' },
+  { id: 'en', label: 'English' },
+];
+
+function pickTexts(source: ContentOverrides): ContentOverrides {
+  const out: ContentOverrides = { pt: {}, en: {} };
+  for (const { id } of LOCALES) for (const key of PAGE_TEXT_KEYS) out[id][key] = source[id][key] ?? '';
+  return out;
+}
+
+function PageTab({ initial, onSaved }: { initial: DragonEyesPageSettings; onSaved: () => void }) {
+  const [options, setOptions] = useState<DragonEyesPageSettings>(initial);
+  const [saved, setSaved] = useState<ContentOverrides>(() => pickTexts(DEFAULT_TEXTS));
+  const [texts, setTexts] = useState<ContentOverrides>(() => pickTexts(DEFAULT_TEXTS));
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+  useEffect(() => {
+    fetch('/api/content')
+      .then((res) => res.json())
+      .then((json) => {
+        if (!json.success) return;
+        const merged = pickTexts(DEFAULT_TEXTS);
+        for (const { id } of LOCALES) {
+          for (const key of PAGE_TEXT_KEYS) {
+            const value = (json.data[id] as Record<string, string>)[key];
+            if (value !== undefined) merged[id][key] = value;
+          }
+        }
+        setSaved(merged);
+        setTexts(pickTexts(merged));
+      })
+      .catch((err) => console.error(err));
+  }, []);
+
+  const set = <K extends keyof DragonEyesPageSettings>(key: K, value: DragonEyesPageSettings[K]) => {
+    setOptions((prev) => ({ ...prev, [key]: value }));
+    setStatus('idle');
+  };
+
+  const setText = (locale: ContentLocale, key: string, value: string) => {
+    setTexts((prev) => ({ ...prev, [locale]: { ...prev[locale], [key]: value } }));
+    setStatus('idle');
+  };
+
+  const badLink = (url: string) => url.trim() !== '' && safeHref(url, '#invalid').href === '#invalid';
+
+  const save = async () => {
+    if (badLink(options.ctaPrimaryUrl) || badLink(options.ctaSecondaryUrl)) {
+      alert('Os links dos botões precisam começar com "/" (página do site) ou "https://" (outro site).');
+      return;
+    }
+    setStatus('saving');
+    const changed: Record<ContentLocale, Record<string, string>> = { pt: {}, en: {} };
+    for (const { id } of LOCALES) {
+      for (const key of PAGE_TEXT_KEYS) if (texts[id][key] !== saved[id][key]) changed[id][key] = texts[id][key];
+    }
+    const settings = toDragonEyesSettings({
+      ...options,
+      ctaPrimaryUrl: options.ctaPrimaryUrl.trim() || DE_DEFAULTS.ctaPrimaryUrl,
+      ctaSecondaryUrl: options.ctaSecondaryUrl.trim() || DE_DEFAULTS.ctaSecondaryUrl,
+    });
+
+    const [contentRes, settingsRes] = await Promise.all([
+      fetch('/api/content', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changed) }),
+      fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) }),
+    ]);
+    if (contentRes.ok && settingsRes.ok) {
+      setSaved(pickTexts(texts));
+      setStatus('saved');
+      onSaved();
+    } else {
+      setStatus('error');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-gray-400">
+        Personalize a página <strong className="text-white">Dragon Eyes</strong>: imagem do topo, quais seções aparecem, textos em
+        português e inglês e para onde os botões levam.
+      </p>
+
+      <div className="rounded-xl border border-dracon-purple-800/20 bg-dracon-void/30 p-5">
+        <h3 className="mb-3 font-display font-bold text-white">Imagem de fundo do topo</h3>
+        <ImageUrlField value={options.heroImage} onChange={(v) => set('heroImage', v)} label="Imagem (opcional — fica escurecida atrás do título)" />
+      </div>
+
+      {PAGE_BLOCKS.map((block) => (
+        <div key={block.title} className="rounded-xl border border-dracon-purple-800/20 bg-dracon-void/30 p-5">
+          <h3 className="mb-3 font-display font-bold text-white">{block.title}</h3>
+          {block.toggle && (
+            <label className="mb-4 flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={options[block.toggle.key]}
+                onChange={(e) => set(block.toggle!.key, e.target.checked)}
+                className="h-4 w-4 accent-purple-500"
+              />
+              <span className="text-sm text-gray-300">{block.toggle.label}</span>
+            </label>
+          )}
+          <div className="space-y-4">
+            {block.texts.map((field) => (
+              <div key={field.key} className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {LOCALES.map(({ id, label }) => {
+                  const inputId = `de-${id}-${field.key}`;
+                  return (
+                    <div key={id}>
+                      <label htmlFor={inputId} className={labelClass}>
+                        {field.label} <span className="text-xs text-gray-500">({label})</span>
+                      </label>
+                      {field.multiline ? (
+                        <textarea
+                          id={inputId}
+                          className={`${inputClass} min-h-[72px] resize-y`}
+                          value={texts[id][field.key]}
+                          onChange={(e) => setText(id, field.key, e.target.value)}
+                        />
+                      ) : (
+                        <input
+                          id={inputId}
+                          type="text"
+                          className={inputClass}
+                          value={texts[id][field.key]}
+                          onChange={(e) => setText(id, field.key, e.target.value)}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+            {block.toggle?.key === 'showCta' && (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div>
+                  <label htmlFor="de-cta-primary" className={labelClass}>Link do botão principal</label>
+                  <input
+                    id="de-cta-primary"
+                    type="text"
+                    className={inputClass}
+                    value={options.ctaPrimaryUrl}
+                    onChange={(e) => set('ctaPrimaryUrl', e.target.value)}
+                    placeholder="/portfolio"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="de-cta-secondary" className={labelClass}>Link do botão secundário</label>
+                  <input
+                    id="de-cta-secondary"
+                    type="text"
+                    className={inputClass}
+                    value={options.ctaSecondaryUrl}
+                    onChange={(e) => set('ctaSecondaryUrl', e.target.value)}
+                    placeholder="/contact"
+                  />
+                </div>
+                <p className="text-xs text-gray-500 md:col-span-2">
+                  Use &quot;/portfolio&quot;, &quot;/contact&quot; etc. para páginas do site, ou um link completo
+                  (https://…) para Steam, itch.io, Discord… — links externos abrem em nova aba.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+
+      <div className="sticky bottom-4 flex items-center gap-4 rounded-xl border border-dracon-purple-800/30 bg-dracon-midnight/95 p-4 backdrop-blur">
+        <MagicButton variant="primary" onClick={save} disabled={status === 'saving'}>
+          <Save className="h-4 w-4" /> {status === 'saving' ? 'Salvando...' : 'Salvar página'}
+        </MagicButton>
+        {status === 'saved' && <span className="text-sm text-green-400">Página salva.</span>}
+        {status === 'error' && <span className="text-sm text-red-400">Não foi possível salvar. Tente de novo.</span>}
+      </div>
     </div>
   );
 }

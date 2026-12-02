@@ -3,16 +3,19 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Images, Telescope } from 'lucide-react';
+import { Images, Star, Telescope } from 'lucide-react';
 import MagicButton from '@/components/ui/MagicButton';
 import ConstellationDivider from '@/components/ui/ConstellationDivider';
 import ConstellationGlyph from '@/components/ui/ConstellationGlyph';
 import ConstellationLoader from '@/components/ui/ConstellationLoader';
 import ArtImage from '@/components/ui/ArtImage';
 import SectionHeading from '@/components/ui/SectionHeading';
+import VideoEmbed from '@/components/ui/VideoEmbed';
 import { useReveal } from '@/components/motion/useReveal';
 import { constellationAt } from '@/lib/constellations';
+import { DE_DEFAULTS, safeHref, type DragonEyesPageSettings } from '@/lib/dragonEyes';
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK, EASE } from '@/lib/gsap';
+import { formatDisplayDate, toDateInput } from '@/lib/utils';
 import { useI18n, useLocalized } from '@/i18n';
 
 const CONSTELLATION_BOX = 'mx-auto aspect-[4/3] w-full max-w-5xl sm:aspect-[2/1]';
@@ -36,6 +39,7 @@ interface Character {
   imageUrl: string | null;
   order: number;
   active: boolean;
+  featured?: boolean;
   translations?: { en?: Record<string, unknown> } | null;
 }
 
@@ -59,6 +63,15 @@ interface GalleryItem {
   imageUrl: string | null;
   accent: string;
   order: number;
+}
+
+interface ProjectUpdate {
+  id: string;
+  title: string;
+  text: string;
+  date: string;
+  imageUrl: string | null;
+  videoUrl: string | null;
 }
 
 /* ─── 2D constellation (fallback when WebGL is unavailable) ─────*/
@@ -116,30 +129,43 @@ function ConstellationSVG({
               onClick={() => onSelect(char.id)}
               className="cursor-pointer"
             >
+              {char.featured && (
+                <circle
+                  cx={char.cx}
+                  cy={char.cy}
+                  r={isActive ? 38 : 30}
+                  fill="none"
+                  stroke="#fbbf24"
+                  strokeWidth={1.2}
+                  strokeDasharray="2 5"
+                  opacity={0.8}
+                  style={{ transition: 'all 0.4s ease' }}
+                />
+              )}
               <circle
                 cx={char.cx}
                 cy={char.cy}
-                r={isActive ? 28 : 18}
+                r={(isActive ? 28 : 18) * (char.featured ? 1.3 : 1)}
                 fill="none"
-                stroke={char.color}
+                stroke={char.featured ? '#fbbf24' : char.color}
                 strokeWidth={isActive ? 1.5 : 0.5}
-                opacity={isActive ? 0.6 : 0.2}
+                opacity={isActive || char.featured ? 0.6 : 0.2}
                 style={{ transition: 'all 0.4s ease' }}
               />
               <circle
                 cx={char.cx}
                 cy={char.cy}
-                r={isActive ? 20 : 12}
+                r={(isActive ? 20 : 12) * (char.featured ? 1.3 : 1)}
                 fill={char.color}
-                opacity={isActive ? 0.15 : 0.05}
+                opacity={isActive ? 0.15 : char.featured ? 0.12 : 0.05}
                 style={{ transition: 'all 0.4s ease' }}
               />
               <circle
                 cx={char.cx}
                 cy={char.cy}
-                r={isActive ? 7 : 5}
+                r={(isActive ? 7 : 5) * (char.featured ? 1.4 : 1)}
                 fill={char.color}
-                opacity={isActive ? 1 : 0.7}
+                opacity={isActive || char.featured ? 1 : 0.7}
                 style={{ transition: 'all 0.3s ease' }}
               />
               <circle
@@ -152,14 +178,15 @@ function ConstellationSVG({
               />
               <text
                 x={char.cx}
-                y={char.cy - (isActive ? 36 : 24)}
+                y={char.cy - (isActive ? 36 : 24) * (char.featured ? 1.3 : 1)}
                 textAnchor="middle"
-                fill={isActive ? char.color : 'rgba(200,180,255,0.5)'}
+                fill={isActive ? char.color : char.featured ? '#fde68a' : 'rgba(200,180,255,0.5)'}
                 fontSize={isActive ? 14 : 11}
                 fontFamily="var(--font-cinzel)"
-                fontWeight={isActive ? 700 : 400}
+                fontWeight={isActive || char.featured ? 700 : 400}
                 style={{ transition: 'all 0.3s ease' }}
               >
+                {char.featured && '✦ '}
                 {getName(char)}
               </text>
             </g>
@@ -200,7 +227,7 @@ function InteractiveConstellation({
   }, []);
 
   const nodes = useMemo(
-    () => characters.map((c) => ({ id: c.id, name: getName(c), color: c.color, cx: c.cx, cy: c.cy })),
+    () => characters.map((c) => ({ id: c.id, name: getName(c), color: c.color, cx: c.cx, cy: c.cy, featured: !!c.featured })),
     [characters, getName]
   );
 
@@ -240,14 +267,20 @@ function InteractiveConstellation({
               className={`flex items-center gap-2 rounded-full border px-3 py-1.5 font-display text-xs uppercase tracking-[0.2em] transition-all duration-300 ${
                 isActive
                   ? 'border-white/30 bg-white/10 text-white'
-                  : 'border-white/10 bg-white/[0.03] text-gray-400 hover:text-gray-200'
+                  : c.featured
+                    ? 'border-amber-300/40 bg-amber-400/10 text-amber-100 shadow-[0_0_18px_-6px_rgba(251,191,36,0.8)] hover:text-white'
+                    : 'border-white/10 bg-white/[0.03] text-gray-400 hover:text-gray-200'
               }`}
             >
-              <span
-                aria-hidden
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: c.color, boxShadow: `0 0 10px ${c.color}` }}
-              />
+              {c.featured ? (
+                <Star aria-label={t('dragonEyes.constellation.featured')} className="h-3 w-3 fill-amber-300 text-amber-300" />
+              ) : (
+                <span
+                  aria-hidden
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: c.color, boxShadow: `0 0 10px ${c.color}` }}
+                />
+              )}
               {getName(c)}
             </button>
           );
@@ -336,6 +369,12 @@ function CharacterDetail({ char: c }: { char: Character }) {
           >
             {charRole}
           </span>
+          {c.featured && (
+            <span className="flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/10 px-2.5 py-0.5 font-display text-[10px] uppercase tracking-[0.2em] text-amber-200">
+              <Star aria-hidden className="h-3 w-3 fill-current" />
+              {t('dragonEyes.constellation.featured')}
+            </span>
+          )}
         </div>
         <h3 className="text-2xl md:text-3xl font-display font-bold text-white mb-3">
           {charName}
@@ -349,15 +388,18 @@ function CharacterDetail({ char: c }: { char: Character }) {
 }
 /* ─── Main Page ────────────────────────────────────────────── */
 export default function DragonEyesPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const page = useRef<HTMLDivElement>(null);
   const [rawCharacters, setCharacters] = useState<Character[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
   const [rawLore, setLoreSections] = useState<LoreSection[]>([]);
   const [rawGallery, setGalleryItems] = useState<GalleryItem[]>([]);
+  const [rawUpdates, setUpdates] = useState<ProjectUpdate[]>([]);
+  const [options, setOptions] = useState<DragonEyesPageSettings>(DE_DEFAULTS);
   const characters = useLocalized(rawCharacters);
   const loreSections = useLocalized(rawLore);
   const galleryItems = useLocalized(rawGallery);
+  const updates = useLocalized(rawUpdates);
   const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
@@ -369,6 +411,8 @@ export default function DragonEyesPage() {
         setLines(json.data.lines);
         setLoreSections(json.data.lore);
         setGalleryItems(json.data.gallery);
+        setUpdates(json.data.updates ?? []);
+        setOptions({ ...DE_DEFAULTS, ...json.data.page });
       }
     } catch (err) {
       console.error('Failed to fetch constellation data:', err);
@@ -439,11 +483,24 @@ export default function DragonEyesPage() {
   }
 
   const title = t('dragonEyes.hero.title');
+  const primary = safeHref(options.ctaPrimaryUrl, DE_DEFAULTS.ctaPrimaryUrl);
+  const secondary = safeHref(options.ctaSecondaryUrl, DE_DEFAULTS.ctaSecondaryUrl);
+  const showConstellation = options.showConstellation && characters.length > 0;
+  const showUpdates = options.showUpdates && updates.length > 0;
+  const showLore = options.showLore && loreSections.length > 0;
+  const showGallery = options.showGallery && galleryItems.length > 0;
 
   return (
     <div ref={page}>
       {/* HERO */}
       <section data-de-hero className="relative flex min-h-[86vh] items-center justify-center overflow-hidden pt-24">
+        {options.heroImage && (
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <ArtImage src={options.heroImage} alt="" fill priority sizes="100vw" className="object-cover opacity-45" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(10,0,21,0.35)_0%,rgba(10,0,21,0.85)_70%)]" />
+            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-dracon-void to-transparent" />
+          </div>
+        )}
         <div
           data-de-glyph
           aria-hidden
@@ -452,6 +509,12 @@ export default function DragonEyesPage() {
           <ConstellationGlyph id="draco" color="#fdba74" className="h-auto w-full" />
         </div>
         <div className="section-container relative z-10 text-center">
+          {options.showStatus && t('dragonEyes.hero.status').trim() && (
+            <p data-de-sub className="mb-8 inline-flex items-center gap-2 rounded-full border border-dracon-orange-300/30 bg-dracon-orange-400/10 px-4 py-1.5 font-display text-xs uppercase tracking-[0.25em] text-dracon-orange-200">
+              <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-dracon-orange-300 shadow-[0_0_10px_#fdba74]" />
+              {t('dragonEyes.hero.status')}
+            </p>
+          )}
           <h1
             aria-label={title}
             className="hero-title font-display text-[clamp(3rem,11vw,8.5rem)] font-bold leading-none tracking-[0.08em] [perspective:900px]"
@@ -476,7 +539,7 @@ export default function DragonEyesPage() {
       </section>
 
       {/* CONSTELLATION */}
-      {characters.length > 0 && (
+      {showConstellation && (
         <section aria-labelledby="constelacao" className="relative py-20">
           <ConstellationDivider />
           <div className="section-container">
@@ -492,8 +555,45 @@ export default function DragonEyesPage() {
         </section>
       )}
 
+      {/* DEVELOPMENT LOG */}
+      {showUpdates && (
+        <section aria-labelledby="atualizacoes" className="relative py-28">
+          <ConstellationDivider tone="orange" />
+          <div className="section-container">
+            <SectionHeading id="atualizacoes" title={t('dragonEyes.updates.title')} subtitle={t('dragonEyes.updates.subtitle')} />
+
+            <ol className="relative mx-auto mt-16 max-w-4xl space-y-14">
+              {updates.map((update) => (
+                <li key={update.id} data-reveal="rise">
+                  <article className="border-celestial overflow-hidden rounded-2xl bg-dracon-void/70">
+                    {update.videoUrl ? (
+                      <div className="aspect-video w-full">
+                        <VideoEmbed url={update.videoUrl} title={update.title} poster={update.imageUrl} />
+                      </div>
+                    ) : (
+                      update.imageUrl && (
+                        <div className="relative aspect-[16/9]">
+                          <ArtImage src={update.imageUrl} alt={update.title} fill sizes="(max-width: 1024px) 100vw, 896px" className="object-cover" />
+                        </div>
+                      )
+                    )}
+                    <div className="p-6 md:p-8">
+                      <time dateTime={toDateInput(update.date)} className="meta">
+                        {formatDisplayDate(update.date, locale)}
+                      </time>
+                      <h3 className="mt-2 font-display text-[clamp(1.4rem,2.6vw,2rem)] font-semibold text-dracon-starlight">{update.title}</h3>
+                      <p className="text-pretty mt-4 whitespace-pre-line text-lg leading-relaxed text-dracon-mist">{update.text}</p>
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
       {/* LORE / STORY */}
-      {loreSections.length > 0 && (
+      {showLore && (
         <section aria-labelledby="historia" className="relative py-28">
           <ConstellationDivider tone="orange" variant={2} />
           <div className="section-container">
@@ -524,7 +624,7 @@ export default function DragonEyesPage() {
       )}
 
       {/* GALLERY */}
-      {galleryItems.length > 0 && (
+      {showGallery && (
         <section aria-labelledby="galeria" className="relative py-28">
           <ConstellationDivider variant={1} />
           <div className="section-container">
@@ -567,27 +667,29 @@ export default function DragonEyesPage() {
         </section>
       )}
 
-      {characters.length === 0 && loreSections.length === 0 && galleryItems.length === 0 && (
+      {!showConstellation && !showUpdates && !showLore && !showGallery && (
         <p className="section-container py-20 text-center text-lg text-dracon-mist">{t('dragonEyes.empty')}</p>
       )}
 
       {/* CTA */}
+      {options.showCta && (
       <section aria-labelledby="dragon-eyes-cta" className="relative py-28">
         <ConstellationDivider variant={2} />
         <div className="section-container">
           <SectionHeading id="dragon-eyes-cta" align="center" title={t('dragonEyes.cta.title')} subtitle={t('dragonEyes.cta.subtitle')} />
           <div data-reveal="rise" className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-            <MagicButton href="/portfolio" variant="primary">
+            <MagicButton href={primary.href} external={primary.external} variant="primary">
               <Images className="h-4 w-4" aria-hidden />
               {t('dragonEyes.cta.ctaPortfolio')}
             </MagicButton>
-            <MagicButton href="/contact" variant="secondary">
+            <MagicButton href={secondary.href} external={secondary.external} variant="secondary">
               <Telescope className="h-4 w-4" aria-hidden />
               {t('dragonEyes.cta.ctaFollow')}
             </MagicButton>
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

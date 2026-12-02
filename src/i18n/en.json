@@ -120,6 +120,11 @@
     "emptyCategory": "No works in this category yet.",
     "prev": "Previous work",
     "next": "Next work",
+    "series": {
+      "label": "Sequences",
+      "all": "All works",
+      "part": "Part {n} of {total}"
+    },
     "categories": ["Illustration", "Concept Art", "Animation", "Mystic Digital Art"],
     "items": [
       {
@@ -275,12 +280,18 @@
   "dragonEyes": {
     "hero": {
       "title": "DRAGON EYES",
-      "subtitle": "Seven stars. Seven guardians. A constellation that holds the secrets of the oldest power in the cosmos."
+      "subtitle": "Seven stars. Seven guardians. A constellation that holds the secrets of the oldest power in the cosmos.",
+      "status": "Game in development"
+    },
+    "updates": {
+      "title": "Development Log",
+      "subtitle": "News, tests and behind the scenes of the game, straight from the forge."
     },
     "constellation": {
       "title": "The Dragon Constellation",
       "subtitle": "Each star represents a cosmic guardian. Explore their secrets.",
-      "hint": "Hover or tap a star to meet its guardian."
+      "hint": "Hover or tap a star to meet its guardian.",
+      "featured": "Featured"
     },
     "characters": {
       "lyra": { "name": "Lyra", "role": "The Stellar Seer", "description": "Born under the meteor shower of Aldebaran, Lyra sees the threads of fate intertwined in the stars. Her eyes reflect constellations that others cannot see." },

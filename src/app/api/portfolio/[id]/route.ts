@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
-import { slugify } from '@/lib/utils';
+import { parseDateInput } from '@/lib/utils';
+import { parseSeries, uniquePortfolioSlug } from '@/lib/portfolio';
 import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 import { parseVideoUrl } from '@/lib/video';
 
@@ -50,9 +51,15 @@ export async function PUT(
     const body = await request.json();
     const { title, description, imageUrl, thumbnailUrl, videoUrl, categoryId, tags, featured, order } = body;
 
+    const id = (await params).id;
     const updateData: Record<string, unknown> = {};
-    if (title) { updateData.title = title; updateData.slug = slugify(title); }
+    if (title) { updateData.title = title; updateData.slug = await uniquePortfolioSlug(title, id); }
     if (description !== undefined) updateData.description = description;
+    const date = parseDateInput(body.date);
+    if (date !== undefined) updateData.date = date;
+    const series = parseSeries(body.series);
+    if (series !== undefined) updateData.series = series;
+    if (body.seriesOrder !== undefined && Number.isFinite(Number(body.seriesOrder))) updateData.seriesOrder = Math.trunc(Number(body.seriesOrder));
     if (videoUrl !== undefined) {
       const video = videoUrl ? parseVideoUrl(videoUrl) : null;
       if (videoUrl && !video) {
@@ -74,7 +81,7 @@ export async function PUT(
     if (order !== undefined) updateData.order = order;
 
     const item = await prisma.portfolioItem.update({
-      where: { id: (await params).id },
+      where: { id },
       data: updateData,
       include: { category: true },
     });

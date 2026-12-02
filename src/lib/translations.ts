@@ -7,11 +7,12 @@ export type Translations = Partial<Record<Exclude<ContentLocale, 'pt'>, Translat
 /** Text fields an admin can translate, per content type. */
 export const TRANSLATABLE = {
   category: ['name', 'description'],
-  portfolio: ['title', 'description'],
+  portfolio: ['title', 'description', 'series'],
   service: ['title', 'shortDescription', 'description', 'price', 'priceNote', 'features'],
   character: ['name', 'role', 'description'],
   lore: ['title', 'text'],
   gallery: ['title'],
+  update: ['title', 'text'],
 } as const;
 
 const filled = (value: unknown) =>

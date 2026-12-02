@@ -24,6 +24,8 @@ export interface StarNode {
   /** Position in the 850×420 space used by the admin editor. */
   cx: number;
   cy: number;
+  /** Highlighted star: larger, golden glow and light rays. */
+  featured?: boolean;
 }
 
 export interface StarLink {
@@ -75,6 +77,9 @@ function StarNodeMesh({ node, position, index, active, dimmed, glow, reduced, re
   const group = useRef<THREE.Group | null>(null);
   const halo = useRef<THREE.Sprite>(null);
   const reticle = useRef<THREE.Group>(null);
+  const flare = useRef<THREE.Group>(null);
+  const baseScale = node.featured ? 1.4 : 1;
+  const haloScale = node.featured ? 2.3 : 1.6;
 
   const arc = useMemo(() => new THREE.RingGeometry(0.34, 0.36, 48, 1, 0, Math.PI * 0.55), []);
   const reticleMaterial = useMemo(
@@ -101,13 +106,14 @@ function StarNodeMesh({ node, position, index, active, dimmed, glow, reduced, re
     const g = group.current;
     if (!g) return;
     const dt = Math.min(delta, 0.1);
-    g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, active ? 1.5 : 1, 8, dt));
+    g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, (active ? 1.5 : 1) * baseScale, 8, dt));
 
     if (halo.current) {
       const pulse = reduced ? 1 : 1 + Math.sin(clock.elapsedTime * 1.8 + index) * 0.08;
-      halo.current.scale.setScalar(1.6 * pulse);
+      halo.current.scale.setScalar(haloScale * pulse);
       halo.current.material.opacity = THREE.MathUtils.damp(halo.current.material.opacity, dimmed ? 0.35 : 0.95, 6, dt);
     }
+    if (flare.current && !reduced) flare.current.rotation.z += dt * 0.25;
     if (reticle.current && !reduced) reticle.current.rotation.z += dt * (active ? 1.2 : 0.35);
     reticleMaterial.opacity = THREE.MathUtils.damp(reticleMaterial.opacity, active ? 0.9 : dimmed ? 0.08 : 0.25, 6, dt);
   });
@@ -120,9 +126,25 @@ function StarNodeMesh({ node, position, index, active, dimmed, glow, reduced, re
       }}
       position={position}
     >
-      <sprite ref={halo} scale={1.6}>
+      <sprite ref={halo} scale={haloScale}>
         <spriteMaterial map={glow} color={node.color} transparent opacity={0.95} depthWrite={false} blending={THREE.AdditiveBlending} />
       </sprite>
+      {node.featured && (
+        <>
+          <sprite scale={3}>
+            <spriteMaterial map={glow} color="#fbbf24" transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </sprite>
+          {/* Planes, not sprites: sprites ignore the parent's rotation */}
+          <group ref={flare}>
+            {[0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].map((angle, k) => (
+              <mesh key={k} rotation={[0, 0, angle]}>
+                <planeGeometry args={[k < 2 ? 3.4 : 1.9, k < 2 ? 0.16 : 0.1]} />
+                <meshBasicMaterial map={glow} color="#fde68a" transparent opacity={k < 2 ? 0.9 : 0.5} depthWrite={false} blending={THREE.AdditiveBlending} />
+              </mesh>
+            ))}
+          </group>
+        </>
+      )}
       <mesh>
         <sphereGeometry args={[0.085, 20, 20]} />
         <meshBasicMaterial color="#ffffff" />
@@ -432,10 +454,11 @@ export default function DragonConstellation3D({
             >
               <span
                 className={`block -translate-x-1/2 -translate-y-full whitespace-nowrap font-display text-[11px] uppercase tracking-[0.25em] transition-all duration-300 sm:text-sm ${
-                  active ? 'scale-110 font-bold' : activeId ? 'opacity-40' : 'opacity-75'
+                  active ? 'scale-110 font-bold' : activeId ? 'opacity-40' : n.featured ? 'font-bold opacity-100' : 'opacity-75'
                 }`}
-                style={{ color: active ? n.color : '#ddd6fe', textShadow: `0 0 14px ${n.color}` }}
+                style={{ color: active ? n.color : n.featured ? '#fde68a' : '#ddd6fe', textShadow: `0 0 14px ${n.featured ? '#fbbf24' : n.color}` }}
               >
+                {n.featured && '✦ '}
                 {n.name}
               </span>
             </div>

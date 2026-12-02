@@ -13,6 +13,8 @@ interface MagicButtonProps {
   disabled?: boolean;
   /** Renders a link styled as a button instead of a <button>. */
   href?: string;
+  /** Opens `href` in a new tab (links to other sites). */
+  external?: boolean;
 }
 
 const VARIANTS = {
@@ -35,6 +37,7 @@ export default function MagicButton({
   type = 'button',
   disabled = false,
   href,
+  external = false,
 }: MagicButtonProps) {
   const classes = `${VARIANTS[variant]} group relative inline-flex items-center justify-center overflow-hidden transition-transform duration-300 active:translate-y-px ${
     disabled ? 'cursor-not-allowed opacity-50' : ''
@@ -47,6 +50,14 @@ export default function MagicButton({
       {!disabled && <span aria-hidden className="btn-shine" />}
     </>
   );
+
+  if (href && external) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes} onClick={onClick}>
+        {inner}
+      </a>
+    );
+  }
 
   if (href) {
     return (

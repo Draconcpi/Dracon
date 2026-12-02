@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Palette, Play, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Layers, Palette, Play, X } from 'lucide-react';
 import ArtImage from '@/components/ui/ArtImage';
 import ConstellationGlyph from '@/components/ui/ConstellationGlyph';
 import ConstellationLoader from '@/components/ui/ConstellationLoader';
@@ -11,7 +11,10 @@ import VideoEmbed from '@/components/ui/VideoEmbed';
 import { useReveal } from '@/components/motion/useReveal';
 import { constellationAt } from '@/lib/constellations';
 import { gsap, Flip, ScrollTrigger, useGSAP, MOTION_OK, EASE } from '@/lib/gsap';
+import { formatDisplayDate, toDateInput } from '@/lib/utils';
 import { useI18n, useLocalized } from '@/i18n';
+
+type SeriesInfo = Map<string, { key: string; name: string; part: number; total: number }>;
 
 interface Category {
   id: string;
@@ -27,6 +30,9 @@ interface PortfolioItem {
   imageUrl: string;
   thumbnailUrl: string | null;
   videoUrl?: string | null;
+  date?: string | null;
+  series?: string | null;
+  seriesOrder: number;
   category: Category;
   categoryId: string;
   tags: string[];
@@ -63,15 +69,17 @@ function Fallback({ index }: { index: number }) {
 function Lightbox({
   items,
   index,
+  seriesInfo,
   onClose,
   onMove,
 }: {
   items: PortfolioItem[];
   index: number;
+  seriesInfo: SeriesInfo;
   onClose: () => void;
   onMove: (dir: 1 | -1) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const item = items[index];
@@ -150,7 +158,22 @@ function Lightbox({
         onClick={(e) => e.stopPropagation()}
       >
         <div data-lb-copy className="min-h-0 flex-1 overflow-y-auto">
-          <p className="meta">{item.category.name}</p>
+          <p className="meta">
+            {item.category.name}
+            {item.date && (
+              <>
+                {' · '}
+                <time dateTime={toDateInput(item.date)}>{formatDisplayDate(item.date, locale)}</time>
+              </>
+            )}
+          </p>
+          {seriesInfo.get(item.id) && (
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-dracon-purple-200">
+              <Layers className="h-3.5 w-3.5" aria-hidden />
+              {seriesInfo.get(item.id)!.name} ·{' '}
+              {t('portfolio.series.part', { n: seriesInfo.get(item.id)!.part, total: seriesInfo.get(item.id)!.total })}
+            </p>
+          )}
           <h2 id="lightbox-title" className="display mt-2 text-[clamp(1.35rem,3vw,2.5rem)] sm:mt-3">
             {item.title}
           </h2>
@@ -208,7 +231,7 @@ function Lightbox({
 /* ─── Page ───────────────────────────────────────────────────────── */
 
 export default function PortfolioPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const page = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
@@ -218,6 +241,7 @@ export default function PortfolioPage() {
   const items = useLocalized(rawItems);
   const categories = useLocalized(rawCategories);
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [activeSeries, setActiveSeries] = useState<string>('all');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -238,7 +262,37 @@ export default function PortfolioPage() {
     fetchData();
   }, []);
 
-  const visible = activeCategory === 'all' ? items : items.filter((item) => item.category.slug === activeCategory);
+  // Sequences are keyed by their Portuguese name, which stays the same whatever the language shown
+  const seriesKey = useMemo(() => new Map(rawItems.map((item) => [item.id, item.series || null])), [rawItems]);
+  const seriesInfo = useMemo(() => {
+    const info = new Map<string, { key: string; name: string; part: number; total: number }>();
+    const groups = new Map<string, PortfolioItem[]>();
+    for (const item of items) {
+      const key = seriesKey.get(item.id);
+      if (key) groups.set(key, [...(groups.get(key) ?? []), item]);
+    }
+    for (const [key, parts] of groups) {
+      parts
+        .sort((a, b) => a.seriesOrder - b.seriesOrder)
+        .forEach((item, i) => info.set(item.id, { key, name: item.series || key, part: i + 1, total: parts.length }));
+    }
+    return info;
+  }, [items, seriesKey]);
+
+  const inCategory = (item: PortfolioItem) => activeCategory === 'all' || item.category.slug === activeCategory;
+  const isShown = (item: PortfolioItem) => inCategory(item) && (activeSeries === 'all' || seriesKey.get(item.id) === activeSeries);
+  // A chosen sequence reads in part order; otherwise the admin's order is kept
+  const ordered =
+    activeSeries === 'all'
+      ? items
+      : [...items].sort((a, b) => (seriesInfo.get(a.id)?.part ?? 1e6) - (seriesInfo.get(b.id)?.part ?? 1e6));
+  const visible = ordered.filter(isShown);
+  const seriesChips = Array.from(
+    new Map(items.filter(inCategory).flatMap((item) => {
+      const info = seriesInfo.get(item.id);
+      return info ? [[info.key, { key: info.key, name: info.name, count: info.total }] as const] : [];
+    })).values()
+  );
 
   useReveal(page, [loading]);
 
@@ -246,6 +300,13 @@ export default function PortfolioPage() {
     if (slug === activeCategory) return;
     if (grid.current) flipState.current = Flip.getState(grid.current.querySelectorAll('[data-flip-item]'));
     setActiveCategory(slug);
+    setActiveSeries('all');
+  };
+
+  const chooseSeries = (key: string) => {
+    if (key === activeSeries) return;
+    if (grid.current) flipState.current = Flip.getState(grid.current.querySelectorAll('[data-flip-item]'));
+    setActiveSeries(key);
   };
 
   // The wall re-hangs itself: kept works glide to their new places, newcomers fade in
@@ -264,7 +325,7 @@ export default function PortfolioPage() {
         onComplete: () => ScrollTrigger.refresh(),
       });
     },
-    { scope: grid, dependencies: [activeCategory] }
+    { scope: grid, dependencies: [activeCategory, activeSeries] }
   );
 
   const open = (i: number, el: HTMLElement | null) => {
@@ -323,6 +384,33 @@ export default function PortfolioPage() {
               );
             })}
           </div>
+          {seriesChips.length > 0 && (
+            <div role="group" aria-label={t('portfolio.series.label')} className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="meta mr-1 flex items-center gap-1.5">
+                <Layers className="h-4 w-4" aria-hidden />
+                {t('portfolio.series.label')}
+              </span>
+              {[{ key: 'all', name: t('portfolio.series.all'), count: 0 }, ...seriesChips].map((chip) => {
+                const active = activeSeries === chip.key;
+                return (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => chooseSeries(chip.key)}
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition-all duration-300 ${
+                      active
+                        ? 'border-dracon-purple-200/70 bg-dracon-purple-500/20 text-white'
+                        : 'border-dracon-purple-100/15 text-dracon-mist hover:border-dracon-purple-100/40 hover:text-white'
+                    }`}
+                  >
+                    {chip.name}
+                    {chip.count > 0 && <span className="num text-xs text-dracon-dust">{chip.count}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 
@@ -338,9 +426,10 @@ export default function PortfolioPage() {
       {!loading && items.length > 0 && (
         <section className="section-container">
           <div ref={grid} className="columns-1 gap-6 sm:columns-2 lg:columns-3 [&>*]:mb-6">
-            {items.map((item, i) => {
-              const shown = activeCategory === 'all' || item.category.slug === activeCategory;
+            {ordered.map((item, i) => {
+              const shown = isShown(item);
               const visibleIndex = visible.indexOf(item);
+              const info = seriesInfo.get(item.id);
               return (
                 <article
                   key={item.id}
@@ -390,6 +479,16 @@ export default function PortfolioPage() {
                       </h2>
                       <span className="meta shrink-0">{item.category.name}</span>
                     </div>
+                    {(item.date || info) && (
+                      <p className="meta mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                        {item.date && <time dateTime={toDateInput(item.date)}>{formatDisplayDate(item.date, locale)}</time>}
+                        {info && (
+                          <span className="text-dracon-purple-200">
+                            {info.name} · {t('portfolio.series.part', { n: info.part, total: info.total })}
+                          </span>
+                        )}
+                      </p>
+                    )}
                   </button>
                 </article>
               );
@@ -399,7 +498,7 @@ export default function PortfolioPage() {
         </section>
       )}
 
-      {openIndex !== null && <Lightbox items={visible} index={openIndex} onClose={close} onMove={move} />}
+      {openIndex !== null && <Lightbox items={visible} index={openIndex} seriesInfo={seriesInfo} onClose={close} onMove={move} />}
     </div>
   );
 }

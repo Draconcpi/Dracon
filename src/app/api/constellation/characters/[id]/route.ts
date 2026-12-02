@@ -27,6 +27,7 @@ export async function PUT(
     if (body.imageUrl !== undefined) updateData.imageUrl = body.imageUrl;
     if (body.order !== undefined) updateData.order = body.order;
     if (body.active !== undefined) updateData.active = body.active;
+    if (body.featured !== undefined) updateData.featured = body.featured === true;
     if (body.translations !== undefined) updateData.translations = sanitizeTranslations(body.translations, TRANSLATABLE.character);
 
     const character = await prisma.constellationCharacter.update({

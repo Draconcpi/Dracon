@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ImageOff, Languages, Pencil, Plus, Star, Trash2, Video } from 'lucide-react';
+import { CalendarDays, ImageOff, Languages, Layers, Pencil, Plus, Star, Trash2, Video } from 'lucide-react';
 import MagicButton from '@/components/ui/MagicButton';
 import ArtImage from '@/components/ui/ArtImage';
 import ImageUrlField from '@/components/admin/ImageUrlField';
 import TranslationFields, { readTranslations, toTranslationsPayload } from '@/components/admin/TranslationFields';
 import { missingTranslations, TRANSLATABLE, type TranslatedFields } from '@/lib/translations';
+import { formatDisplayDate, toDateInput } from '@/lib/utils';
 import { parseVideoUrl } from '@/lib/video';
 
 interface PortfolioItem {
@@ -17,6 +18,9 @@ interface PortfolioItem {
   description: string;
   imageUrl: string;
   videoUrl: string | null;
+  date: string | null;
+  series: string | null;
+  seriesOrder: number;
   translations: unknown;
   categoryId: string;
   category: { id: string; name: string };
@@ -43,6 +47,9 @@ export default function AdminPortfolioPage() {
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
+  const [date, setDate] = useState('');
+  const [series, setSeries] = useState('');
+  const [seriesOrder, setSeriesOrder] = useState(1);
   const [english, setEnglish] = useState<TranslatedFields>({});
   const [formError, setFormError] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -76,6 +83,9 @@ export default function AdminPortfolioPage() {
     setDescription('');
     setImageUrl('');
     setVideoUrl('');
+    setDate('');
+    setSeries('');
+    setSeriesOrder(1);
     setEnglish({});
     setFormError('');
     setCategoryId('');
@@ -91,6 +101,9 @@ export default function AdminPortfolioPage() {
     setDescription(item.description);
     setImageUrl(item.imageUrl);
     setVideoUrl(item.videoUrl ?? '');
+    setDate(toDateInput(item.date));
+    setSeries(item.series ?? '');
+    setSeriesOrder(item.seriesOrder || 1);
     setEnglish(readTranslations(item));
     setFormError('');
     setCategoryId(item.categoryId);
@@ -109,6 +122,9 @@ export default function AdminPortfolioPage() {
       description,
       imageUrl,
       videoUrl: videoUrl.trim() || null,
+      date,
+      series,
+      seriesOrder,
       translations: toTranslationsPayload(english),
       categoryId,
       tags: tags.split(',').map((t) => t.trim()).filter(Boolean),
@@ -208,6 +224,35 @@ export default function AdminPortfolioPage() {
                   </select>
                 </div>
                 <div>
+                  <label htmlFor="work-date" className="block text-sm text-gray-300 mb-1">Data da obra (opcional)</label>
+                  <input id="work-date" type="date" className="input-arcane" value={date} onChange={(e) => setDate(e.target.value)} />
+                </div>
+                <div className="grid grid-cols-[1fr_8rem] gap-4">
+                  <div>
+                    <label htmlFor="work-series" className="block text-sm text-gray-300 mb-1">Subgrupo / sequência (opcional)</label>
+                    <input
+                      id="work-series"
+                      type="text"
+                      list="series-options"
+                      maxLength={120}
+                      className="input-arcane"
+                      value={series}
+                      onChange={(e) => setSeries(e.target.value)}
+                      placeholder="Ex.: Ritual da Lua"
+                    />
+                    <datalist id="series-options">
+                      {Array.from(new Set(items.map((i) => i.series).filter(Boolean))).map((name) => (
+                        <option key={name} value={name as string} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div>
+                    <label htmlFor="work-part" className="block text-sm text-gray-300 mb-1">Parte nº</label>
+                    <input id="work-part" type="number" min={1} className="input-arcane" value={seriesOrder} onChange={(e) => setSeriesOrder(Number(e.target.value))} disabled={!series.trim()} />
+                  </div>
+                </div>
+                <p className="-mt-2 text-xs text-gray-500">Obras com o mesmo nome de subgrupo aparecem juntas, na ordem das partes.</p>
+                <div>
                   <label className="block text-sm text-gray-300 mb-1">Tags (separadas por vírgula)</label>
                   <input type="text" className="input-arcane" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="fantasia, magia, estrelas" />
                 </div>
@@ -228,6 +273,7 @@ export default function AdminPortfolioPage() {
                   fields={[
                     { key: 'title', label: 'Title', source: title },
                     { key: 'description', label: 'Description', source: description, multiline: true },
+                    { key: 'series', label: 'Subgroup / sequence name', source: series },
                   ]}
                 />
 
@@ -266,6 +312,16 @@ export default function AdminPortfolioPage() {
                 <h3 className="text-white font-medium">{item.title}</h3>
                 <p className="text-gray-500 text-sm">{item.category?.name} • Ordem: {item.order}</p>
                 <div className="flex flex-wrap gap-3">
+                  {item.date && (
+                    <span className="flex items-center gap-1 text-gray-400 text-xs">
+                      <CalendarDays className="h-3 w-3" /> {formatDisplayDate(item.date, 'pt')}
+                    </span>
+                  )}
+                  {item.series && (
+                    <span className="flex items-center gap-1 text-dracon-purple-200 text-xs">
+                      <Layers className="h-3 w-3" /> {item.series} · parte {item.seriesOrder}
+                    </span>
+                  )}
                   {item.featured && (
                     <span className="flex items-center gap-1 text-dracon-orange-400 text-xs">
                       <Star className="h-3 w-3 fill-current" /> Destaque

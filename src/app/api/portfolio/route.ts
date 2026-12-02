@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
-import { slugify } from '@/lib/utils';
+import { parseDateInput } from '@/lib/utils';
+import { parseSeries, uniquePortfolioSlug } from '@/lib/portfolio';
 import { sanitizeTranslations, TRANSLATABLE } from '@/lib/translations';
 import { parseVideoUrl } from '@/lib/video';
 
@@ -74,11 +75,14 @@ export async function POST(request: NextRequest) {
     const item = await prisma.portfolioItem.create({
       data: {
         title,
-        slug: slugify(title),
+        slug: await uniquePortfolioSlug(title),
         description,
         imageUrl: cover,
         thumbnailUrl: thumbnailUrl || null,
         videoUrl: video ? String(videoUrl).trim() : null,
+        date: parseDateInput(body.date) ?? null,
+        series: parseSeries(body.series) ?? null,
+        seriesOrder: Number.isFinite(Number(body.seriesOrder)) ? Math.trunc(Number(body.seriesOrder)) : 0,
         translations: sanitizeTranslations(body.translations, TRANSLATABLE.portfolio) as Prisma.InputJsonObject | undefined,
         categoryId,
         tags: tags || [],

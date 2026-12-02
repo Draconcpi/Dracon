@@ -63,6 +63,7 @@ export async function POST(request: NextRequest) {
         imageUrl: imageUrl || null,
         order: order ?? 0,
         active: active ?? true,
+        featured: body.featured === true,
         translations: sanitizeTranslations(body.translations, TRANSLATABLE.character) as Prisma.InputJsonObject | undefined,
       },
     });

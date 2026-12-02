@@ -21,6 +21,27 @@ export function formatDate(date: string | Date): string {
   }).format(new Date(date));
 }
 
+/** A date input's "YYYY-MM-DD" as UTC midnight; '' or null clears it; anything else is ignored (undefined). */
+export function parseDateInput(value: unknown): Date | null | undefined {
+  if (value === null || value === '') return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+// Stored at UTC midnight, so formatted in UTC to never shift a day
+export function formatDisplayDate(date: string | Date | null | undefined, locale: 'pt' | 'en'): string {
+  if (!date) return '';
+  return new Intl.DateTimeFormat(locale === 'pt' ? 'pt-BR' : 'en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(date));
+}
+
+export const toDateInput = (date: string | Date | null | undefined) => (date ? new Date(date).toISOString().slice(0, 10) : '');
+
 export function truncate(str: string, length: number): string {
   if (str.length <= length) return str;
   return str.slice(0, length) + '...';
