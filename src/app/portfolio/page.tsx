@@ -234,8 +234,8 @@ export default function PortfolioPage() {
   const { t, locale } = useI18n();
   const page = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
-  const flipState = useRef<Flip.FlipState | null>(null);
-  const flipHeight = useRef(0);
+  const fadeOut = useRef<gsap.core.Tween | null>(null);
+  const fadeInPending = useRef(false);
   const openState = useRef<Flip.FlipState | null>(null);
   const [rawItems, setItems] = useState<PortfolioItem[]>([]);
   const [rawCategories, setCategories] = useState<Category[]>([]);
@@ -297,47 +297,52 @@ export default function PortfolioPage() {
 
   useReveal(page, [loading]);
 
-  const captureGrid = () => {
-    if (!grid.current) return;
-    flipState.current = Flip.getState(grid.current.querySelectorAll('[data-flip-item]'));
-    flipHeight.current = grid.current.offsetHeight;
+  // Current works fade out first, then the filter changes; nothing is ever positioned over the layout
+  const switchWorks = (apply: () => void) => {
+    const el = grid.current;
+    fadeOut.current?.kill();
+    if (!el || !window.matchMedia(MOTION_OK).matches) return apply();
+    const current = el.querySelectorAll('[data-flip-item]:not(.hidden)');
+    fadeInPending.current = current.length === 0;
+    if (!current.length) return apply();
+    fadeOut.current = gsap.to(current, {
+      opacity: 0,
+      y: 16,
+      duration: 0.25,
+      ease: 'power2.in',
+      stagger: { amount: 0.1 },
+      overwrite: true,
+      onComplete: () => {
+        fadeInPending.current = true;
+        apply();
+      },
+    });
   };
 
   const chooseCategory = (slug: string) => {
     if (slug === activeCategory) return;
-    captureGrid();
-    setActiveCategory(slug);
-    setActiveSeries('all');
+    switchWorks(() => {
+      setActiveCategory(slug);
+      setActiveSeries('all');
+    });
   };
 
   const chooseSeries = (key: string) => {
     if (key === activeSeries) return;
-    captureGrid();
-    setActiveSeries(key);
+    switchWorks(() => setActiveSeries(key));
   };
 
-  // The wall re-hangs itself: kept works glide to their new places, newcomers fade in
   useGSAP(
     () => {
-      const state = flipState.current;
       const el = grid.current;
-      if (!state || !el) return;
-      flipState.current = null;
-      if (!window.matchMedia(MOTION_OK).matches) return;
-      const toHeight = el.offsetHeight;
-      const tl = Flip.from(state, {
-        duration: 0.9,
-        ease: 'expo.inOut',
-        stagger: 0.02,
-        absolute: true,
-        onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.8, ease: EASE, delay: 0.25 }),
-        onComplete: () => {
-          gsap.set(el, { clearProps: 'height' });
-          ScrollTrigger.refresh();
-        },
-      });
-      // Absolute cards leave the grid empty, so hold its height or the footer rises over the works
-      tl.fromTo(el, { height: flipHeight.current }, { height: toHeight, duration: 0.9, ease: 'expo.inOut' }, 0);
+      if (!fadeInPending.current || !el) return;
+      fadeInPending.current = false;
+      ScrollTrigger.refresh();
+      gsap.fromTo(
+        el.querySelectorAll('[data-flip-item]:not(.hidden)'),
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.7, ease: EASE, stagger: { amount: 0.25 }, overwrite: true, clearProps: 'opacity,transform' }
+      );
     },
     { scope: grid, dependencies: [activeCategory, activeSeries] }
   );
